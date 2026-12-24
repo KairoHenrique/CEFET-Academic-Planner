@@ -83,7 +83,9 @@ async function listEligibleCpfsForDeepSync(): Promise<string[]> {
   return result.rows.map((row) => row.cpf);
 }
 
-async function listEligibleUemgProfilesForSync(): Promise<AppProfileRecord[]> {
+async function listEligibleUemgProfilesForSync(
+  force: boolean
+): Promise<AppProfileRecord[]> {
   if (!isPostgresBackend()) {
     return [];
   }
@@ -98,16 +100,40 @@ async function listEligibleUemgProfilesForSync(): Promise<AppProfileRecord[]> {
     curso_id: string;
     created_at: Date;
   }>(
-    `SELECT user_id, cpf, email, telefone, instituicao_id, curso_id, created_at
-     FROM app_profiles
-     WHERE sigaa_password_enc IS NOT NULL
-       AND length(trim(sigaa_password_enc)) > 0
-       AND COALESCE(instituicao_id, 'ufcimg-div') = 'uemg-div'
-       AND last_seen_at IS NOT NULL
-       AND last_seen_at >= now() - interval '15 days'
-     ORDER BY updated_at ASC
+    `SELECT p.user_id, p.cpf, p.email, p.telefone, p.instituicao_id, p.curso_id, p.created_at
+     FROM app_profiles p
+     LEFT JOIN configuracoes c
+       ON c.user_id = p.user_id AND c.chave = 'sync.last_at'
+     WHERE p.sigaa_password_enc IS NOT NULL
+       AND length(trim(p.sigaa_password_enc)) > 0
+       AND COALESCE(p.instituicao_id, 'ufcimg-div') = 'uemg-div'
+       AND p.last_seen_at IS NOT NULL
+       AND p.last_seen_at >= now() - interval '15 days'
+       AND (
+         $2::boolean = true
+         OR c.valor IS NULL
+         OR (
+           CASE
+             WHEN c.valor ~ '^\\d{4}-\\d{2}-\\d{2}T' THEN c.valor::timestamptz
+             ELSE NULL
+           END
+         ) IS NULL
+         OR (
+           CASE
+             WHEN c.valor ~ '^\\d{4}-\\d{2}-\\d{2}T' THEN c.valor::timestamptz
+             ELSE NULL
+           END
+         ) < now() - interval '55 minutes'
+       )
+     ORDER BY COALESCE(
+       CASE
+         WHEN c.valor ~ '^\\d{4}-\\d{2}-\\d{2}T' THEN c.valor::timestamptz
+         ELSE NULL
+       END,
+       to_timestamp(0)
+     ) ASC
      LIMIT $1`,
-    [UEMG_MAX_ACCOUNTS_PER_TICK]
+    [UEMG_MAX_ACCOUNTS_PER_TICK, force]
   );
 
   return result.rows.map((row) => {
@@ -335,25 +361,26 @@ export async function runSyncOrchestratorTick(options?: {
     }
   }
 
-  if (options?.force || (policy.nightly.enabled && plan.inNightlyWindow)) {
-    const uemgProfiles = await listEligibleUemgProfilesForSync();
-    for (const profile of uemgProfiles) {
-      try {
-        await runLyceumSyncForProfile(profile);
-        executed.push({
-          action: `lyceum_sync:${profile.cpf}`,
-          status: "done",
-        });
-      } catch (error) {
-        console.error(
-          "[orchestrator] Sync Lyceum falhou:",
-          error instanceof Error ? error.message : error
-        );
-        executed.push({
-          action: `lyceum_sync:${profile.cpf}`,
-          status: "skipped",
-        });
-      }
+  // UEMG (Lyceum) roda leve via HTTP/JSON — sincroniza a cada ~1h para contas ativas.
+  const uemgProfiles = await listEligibleUemgProfilesForSync(
+    Boolean(options?.force)
+  );
+  for (const profile of uemgProfiles) {
+    try {
+      await runLyceumSyncForProfile(profile);
+      executed.push({
+        action: `lyceum_sync:${profile.cpf}`,
+        status: "done",
+      });
+    } catch (error) {
+      console.error(
+        "[orchestrator] Sync Lyceum falhou:",
+        error instanceof Error ? error.message : error
+      );
+      executed.push({
+        action: `lyceum_sync:${profile.cpf}`,
+        status: "skipped",
+      });
     }
   }
 

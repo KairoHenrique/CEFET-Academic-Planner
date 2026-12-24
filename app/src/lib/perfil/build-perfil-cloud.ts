@@ -7,7 +7,7 @@ import { buildInitials } from "@/lib/perfil/build-initials";
 import {
   resolveCloudNotificationPreferences,
   resolveCloudPerfilAluno,
-  resolveCloudSyncIntervalMinutes,
+  resolveCloudSyncIntervalMinutesForInstitution,
   resolveCloudSyncLastAt,
 } from "@/lib/perfil/build-perfil-cloud-data";
 import type { PerfilResponse, PerfilSubscription } from "@/lib/types/perfil-api";
@@ -59,8 +59,10 @@ export async function buildPerfilCloud(
     subscription: await buildCloudSubscription(profile.cpf),
     sync: {
       automatic: true,
-      intervalMinutes: resolveCloudSyncIntervalMinutes(),
-      lastSyncAt: resolveCloudSyncLastAt(),
+      intervalMinutes: resolveCloudSyncIntervalMinutesForInstitution(
+        profile.instituicaoId
+      ),
+      lastSyncAt: await resolveCloudSyncLastAt(profile.userId),
     },
     notifications: await resolveCloudNotificationPreferences(profile.userId),
     subjectPriorities,

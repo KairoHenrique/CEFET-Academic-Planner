@@ -206,14 +206,12 @@ export async function getDevSyncStatus(): Promise<DevSyncStatusResponse> {
     })
   );
 
-  if (policy.nightly.enabled && plan.inNightlyWindow) {
-    for (const cpf of eligibleUemgCpfs) {
-      nextActions.push({
-        order: nextActions.length + 1,
-        label: `Lyceum — Sync UEMG (${maskCpf(cpf)})`,
-        reason: "nightly_batch_lyceum",
-      });
-    }
+  for (const cpf of eligibleUemgCpfs) {
+    nextActions.push({
+      order: nextActions.length + 1,
+      label: `Lyceum — Sync UEMG (${maskCpf(cpf)})`,
+      reason: "hourly_lyceum",
+    });
   }
 
   const queue = isPostgresBackend()
