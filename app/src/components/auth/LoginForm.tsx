@@ -24,7 +24,12 @@ function LoginFormContent() {
   }
 
   if (authConfig.mode === "cloud") {
-    return <CloudAuthScreen cursos={authConfig.cursos} />;
+    return (
+      <CloudAuthScreen
+        instituicoes={authConfig.instituicoes}
+        cursos={authConfig.cursos}
+      />
+    );
   }
 
   return <SigaaLoginForm />;

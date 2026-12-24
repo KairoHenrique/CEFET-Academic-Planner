@@ -3,6 +3,7 @@ import {
   isAppCursoId,
   resolveCursoLabel,
 } from "@/lib/auth/account/curso-catalog";
+import { getInstituicaoForCurso } from "@/lib/auth/account/institution-catalog";
 import { DEFAULT_CURSO_ID } from "@/lib/db/backend/config";
 import type { ChType } from "@/lib/integralizacao/ch-catalog";
 import {
@@ -28,11 +29,12 @@ function hoursFor(tipoCh: ChType, cursoId: string): number {
 }
 
 function courseRegulation(cursoId: string): string {
+  const instituicao = getInstituicaoForCurso(cursoId);
   const label = isAppCursoId(cursoId)
     ? resolveCursoLabel(cursoId)
     : resolveCursoLabel("eng-computacao");
   const total = getIntegrationTotalHours(cursoId).toLocaleString("pt-BR");
-  return `${label} — UFCIMG Divinópolis (PPC · ${total} h totais)`;
+  return `${label} — ${instituicao.campusLabel} (PPC · ${total} h totais)`;
 }
 
 /** Textos estáveis; horas/regulation mudam por curso. */
@@ -102,19 +104,40 @@ const GLOSSARY_COPY: Omit<ChGlossaryEntry, "ppcHours" | "regulation">[] = [
 export function getChGlossaryForCurso(
   cursoId: string = DEFAULT_CURSO_ID
 ): ChGlossaryEntry[] {
+  const instituicao = getInstituicaoForCurso(cursoId);
+  const isUemg = instituicao.id === "uemg-div";
   const regulation = courseRegulation(cursoId);
-  return GLOSSARY_COPY.map((entry) => ({
-    ...entry,
-    ppcHours: hoursFor(entry.tipoCh, cursoId),
-    regulation:
-      entry.tipoCh === "Complementar"
-        ? "DECOM UFCIMG · Res. CEPE 24/08, CEPE 39/10, CGRAD 17/11 e 19/11"
-        : entry.tipoCh === "Extensão"
-          ? "Res. CEPE 04/22 · Política de Extensão UFCIMG"
-          : entry.tipoCh === "Optativa"
-            ? "Resoluções UFCIMG · catálogo de optativas do PPC"
-            : regulation,
-  }));
+  return GLOSSARY_COPY.map((entry) => {
+    const description = isUemg
+      ? entry.description
+          .replaceAll("SIGAA", instituicao.portalLabel)
+          .replaceAll("UFCIMG", instituicao.shortLabel)
+      : entry.description;
+    const examples = isUemg
+      ? entry.examples.map((ex) =>
+          ex
+            .replaceAll("SIGAA", instituicao.portalLabel)
+            .replaceAll("UFCIMG", instituicao.shortLabel)
+            .replaceAll("DEDC", instituicao.shortLabel)
+        )
+      : entry.examples;
+
+    return {
+      ...entry,
+      description,
+      examples,
+      ppcHours: hoursFor(entry.tipoCh, cursoId),
+      regulation: isUemg
+        ? regulation
+        : entry.tipoCh === "Complementar"
+          ? "DECOM UFCIMG · Res. CEPE 24/08, CEPE 39/10, CGRAD 17/11 e 19/11"
+          : entry.tipoCh === "Extensão"
+            ? "Res. CEPE 04/22 · Política de Extensão UFCIMG"
+            : entry.tipoCh === "Optativa"
+              ? "Resoluções UFCIMG · catálogo de optativas do PPC"
+              : regulation,
+    };
+  });
 }
 
 /** @deprecated Prefer `getChGlossaryForCurso(cursoId)` — mantido para Eng. Comp. */
@@ -132,8 +155,9 @@ export function getChGlossaryEntry(
 }
 
 export function resolveGlossaryCursoBadge(cursoId: string): string {
+  const instituicao = getInstituicaoForCurso(cursoId);
   if (isAppCursoId(cursoId)) {
-    return `UFCIMG · ${resolveCursoLabel(cursoId)}`;
+    return `${instituicao.shortLabel} · ${resolveCursoLabel(cursoId)}`;
   }
-  return "UFCIMG · Eng. Computação";
+  return `${instituicao.shortLabel} · Eng. Computação`;
 }

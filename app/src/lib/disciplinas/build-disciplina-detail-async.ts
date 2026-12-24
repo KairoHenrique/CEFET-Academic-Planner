@@ -2,6 +2,7 @@ import { buildDisciplinaPpcProfile } from "@/lib/disciplinas/build-disciplina-pp
 import { buildAttendanceSummary } from "@/lib/disciplinas/attendance";
 import { buildSubjectFromSemestreCore } from "@/lib/disciplinas/build-subject";
 import { resolveSubjectSourceFromRows } from "@/lib/disciplinas/build-subject-source";
+import { summarizeDisciplinaHistorico } from "@/lib/disciplinas/historico-status";
 import { mapGrupoMembros, mapTarefaToAcademicTask } from "@/lib/disciplinas/mappers";
 import { sanitizeGrupoNome } from "@/lib/scraper/turma-virtual/parse-grupo-page";
 import type { SubjectDetailResponse } from "@/lib/types/disciplinas-api";
@@ -9,6 +10,7 @@ import type {
   DisciplinaRow,
   FaltaRow,
   GrupoMembroRow,
+  HistoricoRow,
   NotaRow,
   SemestreAtualWithDisciplina,
   TarefaRow,
@@ -23,19 +25,25 @@ export interface DisciplinaDetailQueryDeps {
   getFaltasByDisciplina: (disciplinaId: string) => Promise<FaltaRow[]>;
   getGrupoByDisciplina: (disciplinaId: string) => Promise<GrupoMembroRow[]>;
   getTarefasByDisciplina: (disciplinaId: string) => Promise<TarefaRow[]>;
+  getHistoricoByDisciplina?: (disciplinaId: string) => Promise<HistoricoRow[]>;
 }
 
 export async function buildDisciplinaDetailFromQueries(
   code: string,
   deps: DisciplinaDetailQueryDeps
 ): Promise<SubjectDetailResponse> {
-  const semestre = await deps.getSemestreAtualByCodigo(code);
+  const [semestre, historicoRows] = await Promise.all([
+    deps.getSemestreAtualByCodigo(code),
+    deps.getHistoricoByDisciplina?.(code) ?? Promise.resolve([]),
+  ]);
+  const historico = summarizeDisciplinaHistorico(historicoRows);
+
   if (!semestre) {
     const disciplina = await deps.getDisciplinaByCodigo(code);
     if (!disciplina) {
-      return buildDisciplinaPpcProfile(code, undefined, true);
+      return buildDisciplinaPpcProfile(code, undefined, true, historico);
     }
-    return buildDisciplinaPpcProfile(code, disciplina, true);
+    return buildDisciplinaPpcProfile(code, disciplina, true, historico);
   }
 
   const disciplinaId = semestre.disciplina_id;
@@ -69,5 +77,6 @@ export async function buildDisciplinaDetailFromQueries(
       nome: sanitizeGrupoNome(semestre.grupo_nome),
       membros,
     },
+    historico,
   };
 }

@@ -3,7 +3,7 @@ import type { AppCursoId } from "@/lib/auth/account/types";
 import { APP_CURSO_IDS } from "@/lib/auth/account/curso-catalog";
 import { resolveDefaultCursoId } from "@/lib/db/backend/config";
 import { loadPpcSeedData, type PpcSeedItem } from "@/lib/db/ppc-seed-loader";
-import { normalizeCefetCh } from "@/lib/disciplinas/cefet-ch";
+import { resolveDisciplinaCh } from "@/lib/disciplinas/cefet-ch";
 import { resolvePpcEmenta } from "@/lib/disciplinas/resolve-ppc-ementa";
 import { getPostgresPool } from "@/lib/db/postgres/pool";
 
@@ -19,7 +19,7 @@ async function upsertDisciplina(
   item: PpcSeedItem
 ): Promise<void> {
   const { codigo, nome, periodo, tipo } = item.disciplina;
-  const carga_horaria = normalizeCefetCh(item.disciplina.carga_horaria);
+  const carga_horaria = resolveDisciplinaCh(item.disciplina.carga_horaria, cursoId);
   const ementa = resolvePpcEmenta(codigo, nome, carga_horaria, cursoId);
 
   await client.query(

@@ -1,12 +1,18 @@
 import type { AccountAuthResult } from "@/lib/auth/account/types";
+import { resolveInstituicaoIdForCurso } from "@/lib/auth/account/institution-catalog";
+import { saveSelectedInstituicaoId } from "@/lib/auth/selected-institution";
 import { setSession, type AuthSession } from "@/lib/auth/session";
 
 export function persistCloudAuthSession(result: AccountAuthResult): AuthSession {
+  const instituicaoId =
+    result.profile.instituicaoId ??
+    resolveInstituicaoIdForCurso(result.profile.cursoId);
   const session: AuthSession = {
     mode: "cloud",
     username: result.profile.cpf,
     cpf: result.profile.cpf,
     email: result.profile.email,
+    instituicaoId,
     cursoId: result.profile.cursoId,
     savePassword: false,
     loggedAt: new Date().toISOString(),
@@ -15,6 +21,7 @@ export function persistCloudAuthSession(result: AccountAuthResult): AuthSession 
     expiresAt: result.session.expiresAt,
   };
   setSession(session);
+  saveSelectedInstituicaoId(instituicaoId);
   // Sem sync automatico no login — usuario clica para sincronizar.
   return session;
 }

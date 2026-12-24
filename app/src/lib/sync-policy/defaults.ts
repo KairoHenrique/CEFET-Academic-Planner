@@ -20,6 +20,7 @@ export const DEFAULT_SYNC_POLICY: SyncPolicyDocument = {
     "eng-computacao": { mode: "interval", days: 1 },
     "eng-mecatronica": { mode: "interval", days: 1 },
     "design-moda": { mode: "interval", days: 1 },
+    "uemg-eng-computacao": { mode: "interval", days: 1 },
   },
   nightly: {
     enabled: true,

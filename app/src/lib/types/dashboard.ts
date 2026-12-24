@@ -1,3 +1,4 @@
+import type { AppInstituicaoId } from "@/lib/auth/account/types";
 import type { AcademicTask } from "./task";
 import type { IntegrationCategory } from "./integration";
 import type { SubjectSummary } from "./subject";
@@ -26,6 +27,15 @@ export interface DashboardIntegralizacao {
   categories: IntegrationCategory[];
 }
 
+export interface DashboardInstituicao {
+  id: AppInstituicaoId;
+  shortLabel: string;
+  campusLabel: string;
+  portalLabel: string;
+  hasRu: boolean;
+  portalSyncAvailable: boolean;
+}
+
 export interface DashboardResponse {
   aluno: DashboardAluno;
   stats: DashboardStats;
@@ -37,4 +47,5 @@ export interface DashboardResponse {
     refeicoesDisponiveis: number | null;
     updatedAt: string | null;
   } | null;
+  instituicao?: DashboardInstituicao;
 }

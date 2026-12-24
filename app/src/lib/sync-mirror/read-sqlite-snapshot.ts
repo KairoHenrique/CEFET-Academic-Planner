@@ -58,7 +58,7 @@ export function readUserSqliteSnapshot(
     requisitos: db.prepare("SELECT * FROM requisitos").all() as RequisitoRow[],
     historico: db
       .prepare(
-        "SELECT disciplina_id, semestre, status, nota_final FROM historico"
+        "SELECT disciplina_id, semestre, status, nota_final FROM historico WHERE COALESCE(manual, 0) = 0"
       )
       .all() as Array<Omit<HistoricoRow, "id">>,
     semestreAtual: db

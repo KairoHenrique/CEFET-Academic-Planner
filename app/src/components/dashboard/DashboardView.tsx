@@ -12,6 +12,8 @@ import { RuSaldoChip } from "@/components/dashboard/RuSaldoChip";
 import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
 import { DashboardStateCard } from "@/components/dashboard/DashboardStateCard";
 import { useDashboard } from "@/hooks/useDashboard";
+import { getSession } from "@/lib/auth/session";
+import { getInstituicaoConfig, getInstituicaoForCurso } from "@/lib/auth/account/institution-catalog";
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -37,11 +39,29 @@ export function DashboardView() {
   }
 
   if (needsSync) {
+    const session = getSession();
+    const instituicao = session?.instituicaoId
+      ? getInstituicaoConfig(session.instituicaoId)
+      : getInstituicaoForCurso(session?.cursoId);
+
+    if (!instituicao.portalSyncAvailable) {
+      return (
+        <PageGrid>
+          <DashboardStateCard
+            title={`Sincronização com o ${instituicao.portalLabel} em breve`}
+            message={`Sua conta ${instituicao.campusLabel} já está pronta. A integração automática com o ${instituicao.portalLabel} será liberada na próxima etapa — enquanto isso você pode explorar o mapa do curso.`}
+            actionLabel="Abrir Mapa do Curso"
+            actionHref="/mapa"
+          />
+        </PageGrid>
+      );
+    }
+
     return (
       <PageGrid>
         <DashboardStateCard
           title="Nenhum dado sincronizado"
-          message="Faça login e sincronize com o SIGAA para ver seu dashboard acadêmico."
+          message={`Faça login e sincronize com o ${instituicao.portalLabel} para ver seu dashboard acadêmico.`}
           actionLabel="Ir para login"
           actionHref="/login"
         />
@@ -69,12 +89,14 @@ export function DashboardView() {
         eyebrow={`Semestre ${data.aluno.semestreAtual}`}
         title={greeting}
         highlight={data.aluno.nome}
-        subtitle={`${data.aluno.curso} · UFCIMG Divinópolis`}
+        subtitle={`${data.aluno.curso} · ${data.instituicao?.campusLabel ?? "UFCIMG Divinópolis"}`}
         tutorial="dashboard"
         trailing={
-          <RuSaldoChip
-            refeicoesDisponiveis={data.ru?.refeicoesDisponiveis ?? null}
-          />
+          data.instituicao?.hasRu === false ? null : (
+            <RuSaldoChip
+              refeicoesDisponiveis={data.ru?.refeicoesDisponiveis ?? null}
+            />
+          )
         }
       />
 

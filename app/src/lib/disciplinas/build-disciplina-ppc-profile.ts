@@ -1,9 +1,16 @@
 import { notFoundError } from "@/lib/api/errors";
-import { getDisciplinaByCodigo } from "@/lib/db/queries";
+import { getDisciplinaByCodigo, getHistoricoByDisciplina } from "@/lib/db/queries";
 import { resolveQueryCursoId } from "@/lib/db/resolve-query-curso-id";
-import { maxAbsencesFromCefetCh, normalizeCefetCh } from "@/lib/disciplinas/cefet-ch";
+import {
+  maxAbsencesForCurso,
+  resolveDisciplinaCh,
+} from "@/lib/disciplinas/cefet-ch";
 import type { DisciplinaRow } from "@/lib/types/db";
 import type { SubjectDetailResponse } from "@/lib/types/disciplinas-api";
+import {
+  summarizeDisciplinaHistorico,
+  type DisciplinaHistoricoDto,
+} from "./historico-status";
 import { resolvePpcEmenta } from "./resolve-ppc-ementa";
 import { resolveSubjectShortLabel } from "./subject-display-name";
 import { computeGradeRisk } from "./grade-risk";
@@ -16,7 +23,8 @@ import {
 export function buildDisciplinaPpcProfile(
   code: string,
   disciplinaOverride?: DisciplinaRow,
-  skipSqliteLookup = false
+  skipSqliteLookup = false,
+  historicoOverride?: DisciplinaHistoricoDto
 ): SubjectDetailResponse {
   const disciplina =
     disciplinaOverride ?? (skipSqliteLookup ? undefined : getDisciplinaByCodigo(code));
@@ -24,20 +32,28 @@ export function buildDisciplinaPpcProfile(
     throw notFoundError("Disciplina não encontrada no PPC do curso.");
   }
 
-  const ch = normalizeCefetCh(disciplina.carga_horaria ?? 0);
-  const maxAbsences = maxAbsencesFromCefetCh(ch);
+  const cursoId = resolveQueryCursoId();
+  const ch = resolveDisciplinaCh(disciplina.carga_horaria ?? 0, cursoId);
+  const maxAbsences = maxAbsencesForCurso(ch, cursoId);
 
   const ementa = resolvePpcEmenta(
     disciplina.codigo,
     disciplina.nome,
     ch,
-    resolveQueryCursoId()
+    cursoId
   );
+
+  const historico =
+    historicoOverride ??
+    (skipSqliteLookup
+      ? summarizeDisciplinaHistorico([])
+      : summarizeDisciplinaHistorico(getHistoricoByDisciplina(disciplina.codigo)));
 
   const evaluations: never[] = [];
 
   return {
     catalogOnly: true,
+    historico,
     subject: {
       code: disciplina.codigo,
       name: disciplina.nome,

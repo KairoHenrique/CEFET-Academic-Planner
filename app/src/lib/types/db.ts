@@ -31,6 +31,7 @@ export interface HistoricoRow {
   semestre: string;
   status: string | null;
   nota_final: number | null;
+  manual?: number;
 }
 
 export interface SemestreAtualRow {

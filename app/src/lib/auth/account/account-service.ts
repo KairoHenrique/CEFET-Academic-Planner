@@ -36,6 +36,7 @@ import { applyReferralRewardOnRegister } from "@/lib/billing/referrals/apply-ref
 import { createPendingReferralForRegister } from "@/lib/billing/referrals/create-pending-referral";
 import { persistServerSigaaCredentials, sealServerSigaaPassword } from "@/lib/crypto/server-sigaa-credential-store";
 import { ensurePostgresReady } from "@/lib/db/bootstrap-postgres";
+import { resolveInstituicaoIdForCurso } from "@/lib/auth/account/institution-catalog";
 import { createServerSupabaseClient } from "@/lib/supabase/client";
 import { enqueueWelcomeAccountEmail, enqueueSupportRegisterNotifyEmail } from "@/lib/email/enqueue-account-email";
 import { assertCredentialHardeningForRuntime } from "@/lib/security/credential-hardening";
@@ -142,6 +143,7 @@ export async function registerAccount(
       email_confirm: true,
       user_metadata: {
         cpf: input.cpf,
+        instituicao_id: resolveInstituicaoIdForCurso(input.cursoId),
         curso_id: input.cursoId,
         contact_email: input.email,
       },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/Input";
 import { PasswordInput } from "@/components/ui/PasswordInput";
@@ -28,13 +28,17 @@ import {
 import { persistCloudAuthSession } from "@/lib/auth/persist-cloud-session";
 import { resolvePostAuthRedirect } from "@/lib/billing/post-auth-redirect";
 import { redeemPendingGiftKeyAfterAuth } from "@/lib/billing/gift-keys/redeem-pending-gift-key-after-auth";
-import type { AuthCursoOption } from "@/lib/types/auth-api";
+import type {
+  AuthCursoOption,
+  AuthInstituicaoOption,
+} from "@/lib/types/auth-api";
 
 interface RegisterFormProps {
+  instituicao: AuthInstituicaoOption;
   cursos: readonly AuthCursoOption[];
 }
 
-export function RegisterForm({ cursos }: RegisterFormProps) {
+export function RegisterForm({ instituicao, cursos }: RegisterFormProps) {
   const router = useRouter();
   const defaultCursoId = cursos[0]?.id ?? "eng-computacao";
 
@@ -42,6 +46,13 @@ export function RegisterForm({ cursos }: RegisterFormProps) {
   const [telefone, setTelefone] = useState("");
   const [cpf, setCpf] = useState("");
   const [cursoId, setCursoId] = useState<AppCursoId>(defaultCursoId);
+
+  useEffect(() => {
+    if (cursos.length === 0) return;
+    if (!cursos.some((curso) => curso.id === cursoId)) {
+      setCursoId(cursos[0].id);
+    }
+  }, [cursos, cursoId]);
   const [password, setPassword] = useState("");
   const [legalAccepted, setLegalAccepted] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -81,7 +92,9 @@ export function RegisterForm({ cursos }: RegisterFormProps) {
       return;
     }
     if (password.trim().length < 4) {
-      showError("A senha do SIGAA deve ter ao menos 4 caracteres.");
+      showError(
+        `A senha do ${instituicao.portalLabel} deve ter ao menos 4 caracteres.`
+      );
       return;
     }
     if (!legalAccepted) {
@@ -97,6 +110,7 @@ export function RegisterForm({ cursos }: RegisterFormProps) {
         email: normalizedEmail,
         telefone: normalizedPhone,
         cpf: normalizedCpf,
+        instituicaoId: instituicao.id,
         cursoId,
         password,
         acceptedLegal: buildLegalConsentPayload(true),
@@ -174,7 +188,7 @@ export function RegisterForm({ cursos }: RegisterFormProps) {
           </span>
         </div>
         <PasswordInput
-          label="Senha do SIGAA"
+          label={`Senha do ${instituicao.portalLabel}`}
           autoComplete="new-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}

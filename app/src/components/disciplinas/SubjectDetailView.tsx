@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PageGrid } from "@/components/layout/PageGrid";
 import { DashboardStateCard } from "@/components/dashboard/DashboardStateCard";
 import { SubjectDetailHeader } from "@/components/disciplinas/SubjectDetailHeader";
+import { SubjectManualCompletionBar } from "@/components/disciplinas/SubjectManualCompletionBar";
 import { SubjectGradesPanel } from "@/components/disciplinas/SubjectGradesPanel";
 import { SubjectAbsencePanel } from "@/components/disciplinas/SubjectAbsencePanel";
 import { SubjectPanelsRow } from "@/components/disciplinas/SubjectPanelsRow";
@@ -63,6 +64,12 @@ export function SubjectDetailView({ code }: SubjectDetailViewProps) {
       </div>
       <div className="col-12">
         <SubjectDetailHeader subject={subject} grupo={grupo} />
+      </div>
+      <div className="col-12">
+        <SubjectManualCompletionBar
+          code={subject.code}
+          historico={data.historico}
+        />
       </div>
       {catalogOnly && (
         <div className="col-12">

@@ -1,5 +1,5 @@
 import { clearSyncCredentials } from "@/lib/auth/credentials";
-import type { AppCursoId } from "@/lib/auth/account/types";
+import type { AppCursoId, AppInstituicaoId } from "@/lib/auth/account/types";
 
 const SESSION_KEY = "academic-planner-session";
 export const AVATAR_INITIALS_KEY = "academic-planner-avatar-initials";
@@ -14,6 +14,7 @@ export interface AuthSession {
   mode?: AuthSessionMode;
   cpf?: string;
   email?: string;
+  instituicaoId?: AppInstituicaoId;
   cursoId?: AppCursoId;
   accessToken?: string;
   refreshToken?: string;

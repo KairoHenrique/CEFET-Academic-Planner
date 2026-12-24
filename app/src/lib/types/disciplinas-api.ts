@@ -2,6 +2,9 @@ import type { Subject, SubjectEvaluation } from "./subject";
 import type { GradeRisk } from "./grade-risk";
 import type { AcademicTask } from "./task";
 import type { AttendanceSummary } from "./attendance";
+import type { DisciplinaHistoricoDto } from "@/lib/disciplinas/historico-status";
+
+export type { DisciplinaHistoricoDto };
 
 export interface SubjectListItem {
   name: string;
@@ -52,8 +55,18 @@ export interface SubjectDetailResponse {
   tasks: AcademicTask[];
   attendance: AttendanceSummary;
   grupo: DisciplinaGrupoDto;
+  historico?: DisciplinaHistoricoDto;
   /** Disciplina do PPC sem matrícula no semestre atual (só ementa/perfil estático). */
   catalogOnly?: boolean;
+}
+
+export interface PatchDisciplinaHistoricoBody {
+  completed: boolean;
+}
+
+export interface PatchDisciplinaHistoricoResponse {
+  code: string;
+  historico: DisciplinaHistoricoDto;
 }
 
 export interface PatchNotasAddBody {

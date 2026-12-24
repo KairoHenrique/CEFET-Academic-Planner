@@ -5,23 +5,51 @@ import {
   notFoundError,
   validationError,
 } from "@/lib/api/errors";
-import type { AppCursoId, AppProfileRecord } from "@/lib/auth/account/types";
+import type {
+  AppCursoId,
+  AppInstituicaoId,
+  AppProfileRecord,
+} from "@/lib/auth/account/types";
+import {
+  isAppInstituicaoId,
+  resolveInstituicaoIdForCurso,
+} from "@/lib/auth/account/institution-catalog";
 
 interface ProfileRow {
   user_id: string;
   cpf: string;
   email: string;
   telefone: string;
+  instituicao_id?: AppInstituicaoId | null;
   curso_id: AppCursoId;
   created_at: Date;
 }
 
+const RESOLVED_CURSO_ID_SQL = `CASE
+  WHEN COALESCE(p.instituicao_id, 'ufcimg-div') = 'ufcimg-div'
+   AND p.curso_id NOT LIKE 'uemg-%'
+  THEN COALESCE(
+    CASE
+      WHEN LOWER(a.curso) LIKE '%computa%' THEN 'eng-computacao'
+      WHEN LOWER(a.curso) LIKE '%mecatr%' THEN 'eng-mecatronica'
+      WHEN LOWER(a.curso) LIKE '%moda%' THEN 'design-moda'
+    END,
+    p.curso_id
+  )
+  ELSE p.curso_id
+END`;
+
 function mapProfileRow(row: ProfileRow): AppProfileRecord {
+  const instituicaoId =
+    row.instituicao_id && isAppInstituicaoId(row.instituicao_id)
+      ? row.instituicao_id
+      : resolveInstituicaoIdForCurso(row.curso_id);
   return {
     userId: row.user_id,
     cpf: row.cpf,
     email: row.email,
     telefone: row.telefone,
+    instituicaoId,
     cursoId: row.curso_id,
     createdAt: row.created_at.toISOString(),
   };
@@ -32,15 +60,8 @@ export async function findProfileByEmail(
 ): Promise<AppProfileRecord | null> {
   const pool = getPostgresPool();
   const result = await pool.query<ProfileRow>(
-    `SELECT p.user_id, p.cpf, p.email, p.telefone, 
-            COALESCE(
-              CASE 
-                WHEN LOWER(a.curso) LIKE '%computa%' THEN 'eng-computacao'
-                WHEN LOWER(a.curso) LIKE '%mecatr%' THEN 'eng-mecatronica'
-                WHEN LOWER(a.curso) LIKE '%moda%' THEN 'design-moda'
-              END,
-              p.curso_id
-            ) as curso_id, p.created_at
+    `SELECT p.user_id, p.cpf, p.email, p.telefone, p.instituicao_id,
+            ${RESOLVED_CURSO_ID_SQL} as curso_id, p.created_at
      FROM app_profiles p
      LEFT JOIN aluno a ON a.user_id = p.user_id
      WHERE lower(p.email) = lower($1)
@@ -125,15 +146,8 @@ export async function findProfileByCpf(
 ): Promise<AppProfileRecord | null> {
   const pool = getPostgresPool();
   const result = await pool.query<ProfileRow>(
-    `SELECT p.user_id, p.cpf, p.email, p.telefone, 
-            COALESCE(
-              CASE 
-                WHEN LOWER(a.curso) LIKE '%computa%' THEN 'eng-computacao'
-                WHEN LOWER(a.curso) LIKE '%mecatr%' THEN 'eng-mecatronica'
-                WHEN LOWER(a.curso) LIKE '%moda%' THEN 'design-moda'
-              END,
-              p.curso_id
-            ) as curso_id, p.created_at
+    `SELECT p.user_id, p.cpf, p.email, p.telefone, p.instituicao_id,
+            ${RESOLVED_CURSO_ID_SQL} as curso_id, p.created_at
      FROM app_profiles p
      LEFT JOIN aluno a ON a.user_id = p.user_id
      WHERE p.cpf = $1
@@ -151,15 +165,8 @@ export async function findSyncTenantByCpf(
 ): Promise<{ userId: string; cursoId: AppCursoId } | null> {
   const pool = getPostgresPool();
   const result = await pool.query<{ user_id: string; curso_id: string }>(
-    `SELECT p.user_id, 
-            COALESCE(
-              CASE 
-                WHEN LOWER(a.curso) LIKE '%computa%' THEN 'eng-computacao'
-                WHEN LOWER(a.curso) LIKE '%mecatr%' THEN 'eng-mecatronica'
-                WHEN LOWER(a.curso) LIKE '%moda%' THEN 'design-moda'
-              END,
-              p.curso_id
-            ) as curso_id
+    `SELECT p.user_id,
+            ${RESOLVED_CURSO_ID_SQL} as curso_id
      FROM app_profiles p
      LEFT JOIN aluno a ON a.user_id = p.user_id
      WHERE p.cpf = $1
@@ -188,15 +195,8 @@ export async function findProfileByUserId(
 ): Promise<AppProfileRecord | null> {
   const pool = getPostgresPool();
   const result = await pool.query<ProfileRow>(
-    `SELECT p.user_id, p.cpf, p.email, p.telefone, 
-            COALESCE(
-              CASE 
-                WHEN LOWER(a.curso) LIKE '%computa%' THEN 'eng-computacao'
-                WHEN LOWER(a.curso) LIKE '%mecatr%' THEN 'eng-mecatronica'
-                WHEN LOWER(a.curso) LIKE '%moda%' THEN 'design-moda'
-              END,
-              p.curso_id
-            ) as curso_id, p.created_at
+    `SELECT p.user_id, p.cpf, p.email, p.telefone, p.instituicao_id,
+            ${RESOLVED_CURSO_ID_SQL} as curso_id, p.created_at
      FROM app_profiles p
      LEFT JOIN aluno a ON a.user_id = p.user_id
      WHERE p.user_id = $1
@@ -222,17 +222,19 @@ export async function insertAppProfile(input: {
 }): Promise<AppProfileRecord> {
   const pool = getPostgresPool();
   const acceptedAt = new Date();
+  const instituicaoId = resolveInstituicaoIdForCurso(input.cursoId);
   const result = await pool.query<ProfileRow>(
     `INSERT INTO app_profiles (
-       user_id, cpf, email, telefone, curso_id, sigaa_password_enc,
+       user_id, cpf, email, telefone, instituicao_id, curso_id, sigaa_password_enc,
        terms_version, terms_accepted_at, privacy_version, privacy_accepted_at
-     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-     RETURNING user_id, cpf, email, telefone, curso_id, created_at`,
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+     RETURNING user_id, cpf, email, telefone, instituicao_id, curso_id, created_at`,
     [
       input.userId,
       input.cpf,
       input.email,
       input.telefone,
+      instituicaoId,
       input.cursoId,
       input.sigaaPasswordEnc,
       input.legalConsent.termsVersion,
@@ -293,7 +295,7 @@ export async function updateProfileContact(
     `UPDATE app_profiles
      SET email = $2, telefone = $3, updated_at = now()
      WHERE user_id = $1
-     RETURNING user_id, cpf, email, telefone, curso_id, created_at`,
+     RETURNING user_id, cpf, email, telefone, instituicao_id, curso_id, created_at`,
     [userId, nextEmail, nextTelefone]
   );
 

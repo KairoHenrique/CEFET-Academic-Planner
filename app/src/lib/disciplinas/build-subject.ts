@@ -39,6 +39,7 @@ import { resolveSubjectDisplayName, resolveSubjectShortLabel } from "./subject-d
 import { resolvePpcEmenta } from "./resolve-ppc-ementa";
 import { resolveSubjectDisplayRoom, resolveSubjectSyncedRoom } from "./subject-room";
 import { resolveQueryCursoId } from "@/lib/db/resolve-query-curso-id";
+import { getInstituicaoForCurso } from "@/lib/auth/account/institution-catalog";
 import {
   resolveDisplayProfessor,
   resolveDisplaySchedule,
@@ -184,7 +185,7 @@ export function buildSubjectFromSemestreCore(
           ementaCargaHoraria,
           resolveQueryCursoId()
         )
-      : "Disciplina do curso. Conteúdo programático conforme PPC vigente da UFCIMG.",
+      : `Disciplina do curso. Conteúdo programático conforme PPC vigente da ${getInstituicaoForCurso(resolveQueryCursoId()).shortLabel}.`,
   };
 }
 

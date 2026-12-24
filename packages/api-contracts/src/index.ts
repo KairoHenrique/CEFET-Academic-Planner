@@ -7,10 +7,15 @@
  * Shared types between cloud API and Expo mobile.
  */
 
+export type AppInstituicaoId = "ufcimg-div" | "uemg-div";
+
+export type PortalProviderId = "sigaa" | "lyceum";
+
 export type AppCursoId =
   | "eng-computacao"
   | "eng-mecatronica"
-  | "design-moda";
+  | "design-moda"
+  | "uemg-eng-computacao";
 
 /** Espelha `app/src/lib/types/grade-risk.ts` (objeto, não string). */
 export type GradeRiskZone = "safe" | "warning" | "danger" | "unknown";
@@ -35,14 +40,27 @@ export interface GradeRisk {
 /* Auth                                                                       */
 /* -------------------------------------------------------------------------- */
 
+export interface AuthInstituicaoOption {
+  id: AppInstituicaoId;
+  label: string;
+  shortLabel: string;
+  campusLabel: string;
+  portalProvider: PortalProviderId;
+  portalLabel: string;
+  portalSyncAvailable: boolean;
+  hasRu: boolean;
+}
+
 export interface AuthCursoOption {
   id: AppCursoId;
   label: string;
+  instituicaoId?: AppInstituicaoId;
 }
 
 export interface AuthConfigResponse {
   ok: true;
   mode: "cloud" | "sigaa";
+  instituicoes?: AuthInstituicaoOption[];
   cursos: AuthCursoOption[];
 }
 
@@ -51,6 +69,7 @@ export interface AppProfileRecord {
   cpf: string;
   email: string;
   telefone: string;
+  instituicaoId?: AppInstituicaoId;
   cursoId: AppCursoId;
   createdAt: string;
 }
@@ -94,6 +113,7 @@ export interface RegisterAccountBody {
   email: string;
   telefone: string;
   cpf: string;
+  instituicaoId?: AppInstituicaoId;
   cursoId: AppCursoId;
   password: string;
   friendMatricula?: string;
@@ -207,6 +227,14 @@ export interface DashboardResponse {
     refeicoesDisponiveis: number | null;
     updatedAt: string | null;
   } | null;
+  instituicao?: {
+    id: AppInstituicaoId;
+    shortLabel: string;
+    campusLabel: string;
+    portalLabel: string;
+    hasRu: boolean;
+    portalSyncAvailable: boolean;
+  };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -287,11 +315,20 @@ export interface DisciplinaGrupoDto {
   membros: GrupoMembroDto[];
 }
 
+export interface DisciplinaHistoricoDto {
+  completed: boolean;
+  manual: boolean;
+  syncedCompleted: boolean;
+  status: string | null;
+  semestre: string | null;
+}
+
 export interface SubjectDetailResponse {
   subject: SubjectDetail;
   tasks: AcademicTask[];
   attendance: AttendanceSummary;
   grupo: DisciplinaGrupoDto;
+  historico?: DisciplinaHistoricoDto;
   catalogOnly?: boolean;
 }
 

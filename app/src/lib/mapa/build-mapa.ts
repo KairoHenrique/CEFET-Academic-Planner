@@ -18,7 +18,12 @@ import {
   normalizeDisciplinaCode,
   resolveCourseMapStatusResult,
 } from "@/lib/mapa/course-status";
-import { normalizeCefetCh } from "@/lib/disciplinas/cefet-ch";
+import { resolveDisciplinaCh } from "@/lib/disciplinas/cefet-ch";
+import {
+  isAppCursoId,
+  resolveCursoLabel,
+} from "@/lib/auth/account/curso-catalog";
+import { getInstituicaoForCurso } from "@/lib/auth/account/institution-catalog";
 import { buildDisciplineShortLabelRegistry } from "@/lib/disciplinas/subject-display-name";
 import { computeChDoneFromDisciplinas } from "@/lib/integralizacao/compute-ch-from-disciplinas";
 import {
@@ -82,7 +87,8 @@ function buildPeriods(
   coRequisitos: Map<string, string[]>,
   obrigatoriaDone: number,
   obrigatoriaTotal: number,
-  allDisciplinas: DisciplinaRow[]
+  allDisciplinas: DisciplinaRow[],
+  cursoId: string
 ): CourseMapPeriod[] {
   const periods = [...grouped.keys()].sort((a, b) => a - b);
   const shortLabelRegistry = buildDisciplineShortLabelRegistry(
@@ -113,7 +119,7 @@ function buildPeriods(
             normalizeDisciplinaCode(disciplina.codigo)
           ) ?? disciplina.codigo,
         name: disciplina.nome,
-        ch: normalizeCefetCh(disciplina.carga_horaria ?? 0),
+        ch: resolveDisciplinaCh(disciplina.carga_horaria ?? 0, cursoId),
         type: disciplina.tipo,
         status: resolved.status,
         blockedBy: resolved.blockedBy,
@@ -144,9 +150,14 @@ function assembleMapaFromData(input: MapaAssemblyInput): MapaResponse {
     notas,
   } = input;
 
+  const cursoId = resolveQueryCursoId();
+  const instituicao = getInstituicaoForCurso(cursoId);
+
   if (disciplinas.length === 0) {
     throw notFoundError(
-      "Grade curricular não encontrada. Execute o seed do PPC ou sincronize com o SIGAA."
+      instituicao.portalSyncAvailable
+        ? `Grade curricular não encontrada. Execute o seed do PPC ou sincronize com o ${instituicao.portalLabel}.`
+        : `A grade curricular de ${cursoLabel} (${instituicao.shortLabel}) ainda está sendo cadastrada.`
     );
   }
 
@@ -162,7 +173,7 @@ function assembleMapaFromData(input: MapaAssemblyInput): MapaResponse {
   }
   const preRequisitos = buildPreRequisitoMap(requisitos);
   const coRequisitos = buildCoRequisitoMap(requisitos);
-  const catalog = getChCatalogForCurso(resolveQueryCursoId());
+  const catalog = getChCatalogForCurso(cursoId);
   const syncedObrigatoria =
     integralizacaoRows.find(
       (row) => row.tipo_ch === "Obrigatória" && row.manual === 0
@@ -186,7 +197,8 @@ function assembleMapaFromData(input: MapaAssemblyInput): MapaResponse {
     coRequisitos,
     obrigatoriaDone,
     obrigatoriaTotal,
-    gradeDisciplinas
+    gradeDisciplinas,
+    cursoId
   );
   const statuses = periods.flatMap((period) =>
     period.subjects.map((subject) => subject.status)
@@ -222,16 +234,28 @@ export async function buildMapaFromQueries(
   deps: MapaQueryDeps,
   options?: { cursoLabel?: string }
 ): Promise<MapaResponse> {
-  const aluno = await deps.getAluno();
-  if (!aluno) {
+  const cursoId = resolveQueryCursoId();
+  const instituicao = getInstituicaoForCurso(cursoId);
+  const fallbackLabel = isAppCursoId(cursoId)
+    ? resolveCursoLabel(cursoId)
+    : "Engenharia de Computação";
+
+  const [aluno, disciplinas] = await Promise.all([
+    deps.getAluno(),
+    deps.getDisciplinas(),
+  ]);
+
+  if (!aluno && disciplinas.length === 0) {
     throw notFoundError(
-      "Nenhum dado sincronizado. Faça login e sincronize com o SIGAA."
+      instituicao.portalSyncAvailable
+        ? `Nenhum dado sincronizado. Faça login e sincronize com o ${instituicao.portalLabel}.`
+        : `A grade curricular de ${options?.cursoLabel ?? fallbackLabel} (${instituicao.shortLabel}) ainda está sendo cadastrada.`
     );
   }
 
   return assembleMapaFromData({
-    cursoLabel: options?.cursoLabel ?? aluno.curso ?? "Engenharia de Computação",
-    disciplinas: await deps.getDisciplinas(),
+    cursoLabel: options?.cursoLabel ?? aluno?.curso ?? fallbackLabel,
+    disciplinas,
     semestreAtual: await deps.getSemestreAtual(),
     historico: await deps.getHistorico(),
     requisitos: await deps.getRequisitos(),
@@ -241,16 +265,26 @@ export async function buildMapaFromQueries(
 }
 
 export function buildMapa(): MapaResponse {
+  const cursoId = resolveQueryCursoId();
+  const instituicao = getInstituicaoForCurso(cursoId);
+  const fallbackLabel = isAppCursoId(cursoId)
+    ? resolveCursoLabel(cursoId)
+    : "Engenharia de Computação";
+
   const aluno = getAluno();
-  if (!aluno) {
+  const disciplinas = getDisciplinas();
+
+  if (!aluno && disciplinas.length === 0) {
     throw notFoundError(
-      "Nenhum dado sincronizado. Faça login e sincronize com o SIGAA."
+      instituicao.portalSyncAvailable
+        ? `Nenhum dado sincronizado. Faça login e sincronize com o ${instituicao.portalLabel}.`
+        : `A grade curricular de ${fallbackLabel} (${instituicao.shortLabel}) ainda está sendo cadastrada.`
     );
   }
 
   return assembleMapaFromData({
-    cursoLabel: aluno.curso ?? "Engenharia de Computação",
-    disciplinas: getDisciplinas(),
+    cursoLabel: aluno?.curso ?? fallbackLabel,
+    disciplinas,
     semestreAtual: getSemestreAtual(),
     historico: getHistorico(),
     requisitos: getRequisitos(),

@@ -2,17 +2,36 @@
 
 import { useEffect, useState } from "react";
 import { getAuthConfig } from "@/lib/api/client";
-import type { AuthCursoOption } from "@/lib/types/auth-api";
+import { listInstituicoes } from "@/lib/auth/account/institution-catalog";
+import type {
+  AuthCursoOption,
+  AuthInstituicaoOption,
+} from "@/lib/types/auth-api";
 
 export interface AuthConfigState {
   loading: boolean;
   mode: "cloud" | "sigaa";
+  instituicoes: AuthInstituicaoOption[];
   cursos: AuthCursoOption[];
 }
+
+const FALLBACK_INSTITUICOES: AuthInstituicaoOption[] = listInstituicoes().map(
+  (inst) => ({
+    id: inst.id,
+    label: inst.label,
+    shortLabel: inst.shortLabel,
+    campusLabel: inst.campusLabel,
+    portalProvider: inst.portalProvider,
+    portalLabel: inst.portalLabel,
+    portalSyncAvailable: inst.portalSyncAvailable,
+    hasRu: inst.hasRu,
+  })
+);
 
 const DEFAULT_STATE: AuthConfigState = {
   loading: true,
   mode: "sigaa",
+  instituicoes: [],
   cursos: [],
 };
 
@@ -22,6 +41,7 @@ function fallbackSigaaMode(): AuthConfigState {
   return {
     loading: false,
     mode: "sigaa",
+    instituicoes: [],
     cursos: [],
   };
 }
@@ -43,6 +63,10 @@ export function useAuthConfig(): AuthConfigState {
         setState({
           loading: false,
           mode: config.mode,
+          instituicoes:
+            config.instituicoes && config.instituicoes.length > 0
+              ? config.instituicoes
+              : FALLBACK_INSTITUICOES,
           cursos: config.cursos,
         });
       })

@@ -1,5 +1,9 @@
 import { validationError } from "@/lib/api/errors";
 import { isAppCursoId } from "@/lib/auth/account/curso-catalog";
+import {
+  isAppInstituicaoId,
+  resolveInstituicaoIdForCurso,
+} from "@/lib/auth/account/institution-catalog";
 import { isValidCpf, normalizeCpf } from "@/lib/auth/account/cpf";
 import {
   isValidEmail,
@@ -87,8 +91,22 @@ export function parseRegisterAccountRequest(
     throw validationError("Curso inválido.");
   }
 
+  const resolvedInstituicaoId = resolveInstituicaoIdForCurso(cursoIdRaw);
+  const rawInstituicaoId = payload.instituicaoId;
+  if (rawInstituicaoId != null && rawInstituicaoId !== "") {
+    if (
+      typeof rawInstituicaoId !== "string" ||
+      !isAppInstituicaoId(rawInstituicaoId.trim())
+    ) {
+      throw validationError("Instituição inválida.");
+    }
+    if (rawInstituicaoId.trim() !== resolvedInstituicaoId) {
+      throw validationError("Curso não pertence à instituição selecionada.");
+    }
+  }
+
   if (password.length < 4) {
-    throw validationError("Senha SIGAA muito curta.");
+    throw validationError("Senha do portal muito curta.");
   }
 
   const legalConsent = parseLegalConsent(payload);
@@ -97,6 +115,7 @@ export function parseRegisterAccountRequest(
     email,
     telefone,
     cpf,
+    instituicaoId: resolvedInstituicaoId,
     cursoId: cursoIdRaw,
     password,
     friendMatricula,

@@ -12,8 +12,13 @@ import { formatCpfInput } from "@/lib/auth/account/format-auth-fields";
 import { persistCloudAuthSession } from "@/lib/auth/persist-cloud-session";
 import { resolvePostAuthRedirect } from "@/lib/billing/post-auth-redirect";
 import { redeemPendingGiftKeyAfterAuth } from "@/lib/billing/gift-keys/redeem-pending-gift-key-after-auth";
+import type { AuthInstituicaoOption } from "@/lib/types/auth-api";
 
-export function CloudLoginForm() {
+interface CloudLoginFormProps {
+  instituicao: AuthInstituicaoOption;
+}
+
+export function CloudLoginForm({ instituicao }: CloudLoginFormProps) {
   const router = useRouter();
   const [cpf, setCpf] = useState("");
   const [password, setPassword] = useState("");
@@ -84,10 +89,12 @@ export function CloudLoginForm() {
           autoComplete="current-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          placeholder="Senha do SIGAA"
+          placeholder={`Senha do ${instituicao.portalLabel}`}
           disabled={submitting}
         />
-        <p className="form-hint">Mesma senha usada no portal SIGAA.</p>
+        <p className="form-hint">
+          Mesma senha usada no portal {instituicao.portalLabel}.
+        </p>
       </div>
 
       <div className="login-actions">

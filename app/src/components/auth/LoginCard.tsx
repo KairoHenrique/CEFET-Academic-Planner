@@ -5,12 +5,14 @@ interface LoginCardProps {
   children: React.ReactNode;
   foot?: React.ReactNode;
   subtitle?: string;
+  institutionLabel?: string;
 }
 
 export function LoginCard({
   children,
   foot,
   subtitle = "Mesmo usuário e senha do portal SIGAA.",
+  institutionLabel,
 }: LoginCardProps) {
   return (
     <div className="login-page">
@@ -19,7 +21,9 @@ export function LoginCard({
           <div className="login-brand">
             <BrandLogo />
             <div className="login-brand-text">
-              <p className="login-institution">{brand.institution}</p>
+              <p className="login-institution">
+                {institutionLabel ?? brand.institution}
+              </p>
               <h1 className="login-title">{brand.name}</h1>
             </div>
           </div>

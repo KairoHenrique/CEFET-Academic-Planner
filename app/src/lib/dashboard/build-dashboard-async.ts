@@ -3,6 +3,8 @@ import {
   type IntegralizacaoQueryDeps,
 } from "@/lib/integralizacao/build-integralizacao-from-queries";
 import { resolveCurrentAcademicSemesterLabel } from "@/lib/academic/resolve-academic-semester";
+import { getInstituicaoForCurso } from "@/lib/auth/account/institution-catalog";
+import { resolveQueryCursoId } from "@/lib/db/resolve-query-curso-id";
 import { notFoundError } from "@/lib/api/errors";
 import type { DashboardResponse } from "@/lib/types/dashboard";
 import type { AcademicTask } from "@/lib/types/task";
@@ -21,10 +23,13 @@ export type DashboardQueryDeps = IntegralizacaoQueryDeps & {
 export async function buildDashboardFromQueries(
   deps: DashboardQueryDeps
 ): Promise<DashboardResponse> {
+  const instituicao = getInstituicaoForCurso(resolveQueryCursoId());
   const aluno = await deps.getAluno();
   if (!aluno) {
     throw notFoundError(
-      "Nenhum dado sincronizado. Faça login e sincronize com o SIGAA."
+      instituicao.portalSyncAvailable
+        ? `Nenhum dado sincronizado. Faça login e sincronize com o ${instituicao.portalLabel}.`
+        : `Sincronização automática com o ${instituicao.portalLabel} em breve.`
     );
   }
 
@@ -115,9 +120,19 @@ export async function buildDashboardFromQueries(
     },
     tarefas,
     disciplinas,
-    ru: {
-      refeicoesDisponiveis: refeicoes,
-      updatedAt: aluno.ru_synced_at ?? null,
+    ru: instituicao.hasRu
+      ? {
+          refeicoesDisponiveis: refeicoes,
+          updatedAt: aluno.ru_synced_at ?? null,
+        }
+      : null,
+    instituicao: {
+      id: instituicao.id,
+      shortLabel: instituicao.shortLabel,
+      campusLabel: instituicao.campusLabel,
+      portalLabel: instituicao.portalLabel,
+      hasRu: instituicao.hasRu,
+      portalSyncAvailable: instituicao.portalSyncAvailable,
     },
   };
 }

@@ -148,7 +148,9 @@ export function getHistorico(): HistoricoRow[] {
 
 export function getHistoricoByDisciplina(disciplinaId: string): HistoricoRow[] {
   return db
-    .prepare("SELECT * FROM historico WHERE disciplina_id = ? ORDER BY semestre")
+    .prepare(
+      "SELECT * FROM historico WHERE disciplina_id = ? COLLATE NOCASE ORDER BY semestre, id"
+    )
     .all(disciplinaId) as HistoricoRow[];
 }
 
@@ -157,14 +159,50 @@ export function saveHistorico(
 ): void {
   db.prepare(
     `
-    INSERT INTO historico (disciplina_id, semestre, status, nota_final)
-    VALUES (@disciplina_id, @semestre, @status, @nota_final)
+    INSERT INTO historico (disciplina_id, semestre, status, nota_final, manual)
+    VALUES (@disciplina_id, @semestre, @status, @nota_final, @manual)
   `
-  ).run(entry);
+  ).run({
+    ...entry,
+    manual: entry.manual ?? 0,
+  });
 }
 
+export function setManualHistoricoCompleted(
+  disciplinaId: string,
+  completed: boolean
+): void {
+  if (completed) {
+    const existing = db
+      .prepare(
+        `SELECT id FROM historico
+         WHERE LOWER(disciplina_id) = LOWER(?)
+           AND COALESCE(manual, 0) = 1
+         LIMIT 1`
+      )
+      .get(disciplinaId) as { id: number } | undefined;
+    if (!existing) {
+      saveHistorico({
+        disciplina_id: disciplinaId,
+        semestre: "Aproveitada",
+        status: "aprovado",
+        nota_final: null,
+        manual: 1,
+      });
+    }
+    return;
+  }
+
+  db.prepare(
+    `DELETE FROM historico
+     WHERE LOWER(disciplina_id) = LOWER(?)
+       AND COALESCE(manual, 0) = 1`
+  ).run(disciplinaId);
+}
+
+/** Apaga apenas linhas sincronizadas — preserva marcações manuais (Regra #1). */
 export function clearHistorico(): void {
-  db.prepare("DELETE FROM historico").run();
+  db.prepare("DELETE FROM historico WHERE COALESCE(manual, 0) = 0").run();
 }
 
 // --- SEMESTRE ATUAL ---

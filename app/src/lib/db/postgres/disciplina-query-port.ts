@@ -8,4 +8,5 @@ export const postgresDisciplinaDetailDeps: DisciplinaDetailQueryDeps = {
   getFaltasByDisciplina: pg.pgGetFaltasByDisciplina,
   getGrupoByDisciplina: pg.pgGetGrupoByDisciplina,
   getTarefasByDisciplina: pg.pgGetTarefasByDisciplina,
+  getHistoricoByDisciplina: pg.pgGetHistoricoByDisciplina,
 };

@@ -1,6 +1,7 @@
 import {
   getFaltasByDisciplina,
   getGrupoByDisciplina,
+  getHistoricoByDisciplina,
   getSemestreAtualByCodigo,
   getTarefasByDisciplina,
 } from "@/lib/db/queries";
@@ -8,13 +9,17 @@ import type { SubjectDetailResponse } from "@/lib/types/disciplinas-api";
 import { buildDisciplinaPpcProfile } from "./build-disciplina-ppc-profile";
 import { buildAttendanceSummary } from "./attendance";
 import { buildSubjectFromSemestre } from "./build-subject";
+import { summarizeDisciplinaHistorico } from "./historico-status";
 import { mapGrupoMembros, mapTarefaToAcademicTask } from "./mappers";
 import { sanitizeGrupoNome } from "@/lib/scraper/turma-virtual/parse-grupo-page";
 
 export function buildDisciplinaDetail(code: string): SubjectDetailResponse {
+  const historico = summarizeDisciplinaHistorico(
+    getHistoricoByDisciplina(code)
+  );
   const semestre = getSemestreAtualByCodigo(code);
   if (!semestre) {
-    return buildDisciplinaPpcProfile(code);
+    return buildDisciplinaPpcProfile(code, undefined, false, historico);
   }
 
   const subject = buildSubjectFromSemestre(semestre);
@@ -39,5 +44,6 @@ export function buildDisciplinaDetail(code: string): SubjectDetailResponse {
       nome: sanitizeGrupoNome(semestre.grupo_nome),
       membros,
     },
+    historico,
   };
 }

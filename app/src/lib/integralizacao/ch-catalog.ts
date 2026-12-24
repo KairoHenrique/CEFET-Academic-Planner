@@ -48,6 +48,18 @@ export const DESIGN_MODA_CH_CATALOG: readonly ChCatalogEntry[] = [
   { tipoCh: "Flexibilizada", totalRequired: 75, color: "blue" },
 ] as const;
 
+/**
+ * Metas de CH provisórias — UEMG Divinópolis · Engenharia da Computação.
+ * Valores exatos serão atualizados após importação do PDF oficial do PPC (Fase 1B).
+ */
+export const UEMG_ENG_COMPUTACAO_CH_CATALOG: readonly ChCatalogEntry[] = [
+  { tipoCh: "Obrigatória", totalRequired: 3000, color: "blue" },
+  { tipoCh: "Optativa", totalRequired: 240, color: "gold" },
+  { tipoCh: "Complementar", totalRequired: 120, color: "success" },
+  { tipoCh: "Extensão", totalRequired: 360, color: "warning" },
+  { tipoCh: "Flexibilizada", totalRequired: 0, color: "blue" },
+] as const;
+
 export const CH_TYPES: readonly ChType[] = ENG_COMPUTACAO_CH_CATALOG.map(
   (entry) => entry.tipoCh
 );
@@ -75,6 +87,8 @@ export function getChCatalogForCurso(
       return ENG_MECATRONICA_CH_CATALOG;
     case "design-moda":
       return DESIGN_MODA_CH_CATALOG;
+    case "uemg-eng-computacao":
+      return UEMG_ENG_COMPUTACAO_CH_CATALOG;
     case "eng-computacao":
     default:
       return ENG_COMPUTACAO_CH_CATALOG;

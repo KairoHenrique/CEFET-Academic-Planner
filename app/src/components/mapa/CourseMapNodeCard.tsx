@@ -46,23 +46,16 @@ export function CourseMapNodeCard({
   );
 
   const className = ["course-node", node.status].filter(Boolean).join(" ");
-
-  if (node.status === "locked") {
-    return (
-      <div
-        className={className}
-        aria-label={`${node.name} — trancada`}
-      >
-        {content}
-      </div>
-    );
-  }
+  const ariaLabel =
+    node.status === "locked"
+      ? `${node.name} — trancada (abrir para consultar ou marcar como já feita)`
+      : `${node.name} — ${statusLabel}`;
 
   return (
     <Link
       href={disciplinaDetailPath(node.code)}
       className={className}
-      aria-label={`${node.name} — ${statusLabel}`}
+      aria-label={ariaLabel}
     >
       {content}
     </Link>

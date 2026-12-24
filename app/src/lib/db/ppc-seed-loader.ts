@@ -23,6 +23,7 @@ const SEED_FILE_BY_CURSO: Record<AppCursoId, string> = {
   "eng-computacao": "disciplinas_db.json",
   "eng-mecatronica": "disciplinas_db_eng-mecatronica.json",
   "design-moda": "disciplinas_db_design-moda.json",
+  "uemg-eng-computacao": "disciplinas_db_uemg-eng-computacao.json",
 };
 
 export function resolvePpcSeedFileName(
@@ -37,11 +38,13 @@ export function resolvePpcSeedFileName(
 import engComp from "@/config/mock/disciplinas_db.json";
 import engMeca from "@/config/mock/disciplinas_db_eng-mecatronica.json";
 import designModa from "@/config/mock/disciplinas_db_design-moda.json";
+import uemgEngComp from "@/config/mock/disciplinas_db_uemg-eng-computacao.json";
 
 export function loadPpcSeedData(
   cursoId: AppCursoId | string = DEFAULT_CURSO_ID
 ): PpcSeedItem[] {
   if (cursoId === "eng-mecatronica") return engMeca as PpcSeedItem[];
   if (cursoId === "design-moda") return designModa as PpcSeedItem[];
+  if (cursoId === "uemg-eng-computacao") return uemgEngComp as PpcSeedItem[];
   return engComp as PpcSeedItem[];
 }

@@ -95,13 +95,23 @@ async function mirrorHistorico(
   tenant: MirrorTenant,
   snapshot: UserSqliteSnapshot
 ): Promise<void> {
-  await client.query("DELETE FROM historico WHERE user_id = $1", [
-    tenant.userId,
-  ]);
+  await client.query(
+    `DELETE FROM historico
+     WHERE user_id = $1 AND curso_id = $2 AND COALESCE(manual, 0) = 0`,
+    [tenant.userId, tenant.cursoId]
+  );
   await batchInsert(
     client,
     "historico",
-    ["user_id", "curso_id", "disciplina_id", "semestre", "status", "nota_final"],
+    [
+      "user_id",
+      "curso_id",
+      "disciplina_id",
+      "semestre",
+      "status",
+      "nota_final",
+      "manual",
+    ],
     snapshot.historico.map((row) => [
       tenant.userId,
       tenant.cursoId,
@@ -109,6 +119,7 @@ async function mirrorHistorico(
       row.semestre,
       row.status,
       row.nota_final,
+      0,
     ])
   );
 }

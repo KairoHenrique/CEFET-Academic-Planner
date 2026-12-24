@@ -11,6 +11,7 @@ import type {
   SubjectDetailResponse,
   PatchDisciplinaAppearanceBody,
   PatchDisciplinaAppearanceResponse,
+  PatchDisciplinaHistoricoResponse,
 } from "@/lib/types/disciplinas-api";
 import type { AcademicTask } from "@/lib/types/task";
 import type { SyncRequest, SyncSuccessResponse, SyncMode } from "@/lib/types/sync";
@@ -636,6 +637,19 @@ export async function patchDisciplinaAppearance(
     {
       method: "PATCH",
       body: JSON.stringify(body),
+    }
+  );
+}
+
+export async function patchDisciplinaHistorico(
+  code: string,
+  completed: boolean
+): Promise<PatchDisciplinaHistoricoResponse> {
+  return requestJson<PatchDisciplinaHistoricoResponse>(
+    `/api/disciplinas/${encodeURIComponent(code)}/historico`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ completed }),
     }
   );
 }

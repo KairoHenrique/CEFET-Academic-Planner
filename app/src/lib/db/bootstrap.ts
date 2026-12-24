@@ -57,6 +57,7 @@ function runMigrations(database: ReturnType<typeof getActiveDatabase>): void {
   addColumnIfMissing(database, "tarefas", "sigaa_link_id", "TEXT");
   addColumnIfMissing(database, "aluno", "refeicoes_disponiveis", "INTEGER");
   addColumnIfMissing(database, "aluno", "ru_synced_at", "TEXT");
+  addColumnIfMissing(database, "historico", "manual", "INTEGER DEFAULT 0");
   addColumnIfMissing(database, "notas", "nota_override", "INTEGER DEFAULT 0");
   addColumnIfMissing(database, "notas", "nota_extra", "INTEGER DEFAULT 0");
   addColumnIfMissing(database, "faltas", "manual", "INTEGER DEFAULT 0");
@@ -209,6 +210,7 @@ export function initDB(): void {
       semestre TEXT NOT NULL,
       status TEXT,
       nota_final REAL,
+      manual INTEGER DEFAULT 0,
       FOREIGN KEY (disciplina_id) REFERENCES disciplinas(codigo)
     );
 

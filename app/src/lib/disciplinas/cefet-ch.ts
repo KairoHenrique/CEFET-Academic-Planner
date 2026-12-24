@@ -55,10 +55,41 @@ export function normalizeCefetCh(legacyOrCurrentCh: number): ValidCefetCh {
   return closest;
 }
 
-/** Máximo de faltas (horários-aula) para a CH da disciplina. */
+import { getInstituicaoForCurso } from "@/lib/auth/account/institution-catalog";
+
+/** Máximo de faltas (horários-aula) para a CH da disciplina (regras UFCIMG/CEFET). */
 export function maxAbsencesFromCefetCh(ch: number): number {
   const normalized = normalizeCefetCh(ch);
   return (
     CEFET_CH_TIERS.find((tier) => tier.ch === normalized)?.maxAbsences ?? 15
   );
+}
+
+/**
+ * Resolve a CH da disciplina respeitando a instituição do curso:
+ * - UFCIMG (normalizeChToCefetTiers = true): coerção para 30/60/90/120.
+ * - UEMG (normalizeChToCefetTiers = false): preserva a CH real informada.
+ */
+export function resolveDisciplinaCh(rawCh: number, cursoId?: string): number {
+  const instituicao = getInstituicaoForCurso(cursoId);
+  if (instituicao.normalizeChToCefetTiers) {
+    return normalizeCefetCh(rawCh);
+  }
+  if (!Number.isFinite(rawCh) || rawCh <= 0) return 60;
+  return Math.round(rawCh);
+}
+
+/**
+ * Limite máximo de faltas respeitando a regra da instituição:
+ * - UFCIMG: faixas canônicas 30/60/90/120 (7/15/22/30 faltas).
+ * - UEMG: mínimo de 75% de frequência (máximo 25% da CH real).
+ */
+export function maxAbsencesForCurso(rawCh: number, cursoId?: string): number {
+  const instituicao = getInstituicaoForCurso(cursoId);
+  if (instituicao.normalizeChToCefetTiers) {
+    return maxAbsencesFromCefetCh(rawCh);
+  }
+  const ch = resolveDisciplinaCh(rawCh, cursoId);
+  const maxAbsenceRatio = (100 - instituicao.rules.minAttendancePercent) / 100;
+  return Math.max(1, Math.floor(ch * maxAbsenceRatio));
 }

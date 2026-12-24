@@ -1,5 +1,7 @@
+import { getInstituicaoForCurso } from "@/lib/auth/account/institution-catalog";
+
 /**
- * Ementas das disciplinas obrigatórias do PPC Eng. Computação (CEFET-MG Divinópolis).
+ * Ementas das disciplinas obrigatórias do PPC Eng. Computação (UFCIMG Divinópolis).
  * Fonte: PPC v3 (2026) — `docs/referencias/PPC_EngComp-Div-v3.pdf`.
  */
 
@@ -137,18 +139,19 @@ export function resolvePpcEmenta(
   cursoId = "eng-computacao"
 ): string {
   const chLabel = cargaHoraria > 0 ? `${cargaHoraria}h` : "conforme PPC";
+  const instituicao = getInstituicaoForCurso(cursoId);
 
   if (cursoId !== "eng-computacao") {
-    return `A definir\n\n(Carga horária: ${chLabel} · PPC ${cursoId})`;
+    return `A definir\n\n(Carga horária: ${chLabel} · PPC ${cursoId} · ${instituicao.campusLabel})`;
   }
 
   const direct = EMENTAS_BY_CODIGO[codigo];
   if (direct) {
-    return `${direct}\n\n(Carga horária: ${chLabel} · PPC Eng. Computação UFCIMG)`;
+    return `${direct}\n\n(Carga horária: ${chLabel} · PPC Eng. Computação ${instituicao.shortLabel})`;
   }
 
   return (
-    `${nome}. Componente curricular do PPC de Engenharia da Computação (UFCIMG — Divinópolis). ` +
+    `${nome}. Componente curricular do PPC de Engenharia da Computação (${instituicao.campusLabel}). ` +
     `Conteúdo programático conforme ementário oficial da instituição.\n\n` +
     `(Carga horária: ${chLabel})`
   );

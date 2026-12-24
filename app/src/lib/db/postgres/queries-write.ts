@@ -512,3 +512,39 @@ export async function pgGetTarefaCalendarByDisciplinaLatest(
     [disciplinaId, userId, cursoId]
   );
 }
+
+// --- HISTÓRICO MANUAL (aproveitamento / transferência) ---
+export async function pgSetManualHistoricoCompleted(
+  disciplinaId: string,
+  completed: boolean
+): Promise<void> {
+  const { userId, cursoId } = requireTenant();
+  const pool = getPostgresPool();
+
+  if (completed) {
+    const existing = await pool.query<{ id: number }>(
+      `SELECT id FROM historico
+       WHERE user_id = $1 AND curso_id = $2
+         AND LOWER(disciplina_id) = LOWER($3)
+         AND COALESCE(manual, 0) = 1
+       LIMIT 1`,
+      [userId, cursoId, disciplinaId]
+    );
+    if ((existing.rowCount ?? 0) === 0) {
+      await pool.query(
+        `INSERT INTO historico (user_id, curso_id, disciplina_id, semestre, status, nota_final, manual)
+         VALUES ($1, $2, $3, 'Aproveitada', 'aprovado', NULL, 1)`,
+        [userId, cursoId, disciplinaId]
+      );
+    }
+    return;
+  }
+
+  await pool.query(
+    `DELETE FROM historico
+     WHERE user_id = $1 AND curso_id = $2
+       AND LOWER(disciplina_id) = LOWER($3)
+       AND COALESCE(manual, 0) = 1`,
+    [userId, cursoId, disciplinaId]
+  );
+}

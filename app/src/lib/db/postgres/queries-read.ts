@@ -153,11 +153,43 @@ export async function pgGetHistorico(): Promise<HistoricoRow[]> {
   }
 
   const result = await getPostgresPool().query(
-    `SELECT id, disciplina_id, semestre, status, nota_final
-     FROM historico WHERE user_id = $1 ORDER BY id`,
-    [userId]
+    `SELECT id, disciplina_id, semestre, status, nota_final, COALESCE(manual, 0) AS manual
+     FROM historico WHERE user_id = $1 AND curso_id = $2 ORDER BY id`,
+    [userId, cursoId()]
   );
-  return result.rows as HistoricoRow[];
+  return result.rows.map((row) => ({
+    id: Number(row.id),
+    disciplina_id: String(row.disciplina_id),
+    semestre: String(row.semestre),
+    status: row.status != null ? String(row.status) : null,
+    nota_final: row.nota_final != null ? Number(row.nota_final) : null,
+    manual: Number(row.manual ?? 0),
+  }));
+}
+
+export async function pgGetHistoricoByDisciplina(
+  disciplinaId: string
+): Promise<HistoricoRow[]> {
+  const userId = tenantUserId();
+  if (!userId) {
+    return [];
+  }
+
+  const result = await getPostgresPool().query(
+    `SELECT id, disciplina_id, semestre, status, nota_final, COALESCE(manual, 0) AS manual
+     FROM historico
+     WHERE user_id = $1 AND curso_id = $2 AND LOWER(disciplina_id) = LOWER($3)
+     ORDER BY semestre, id`,
+    [userId, cursoId(), disciplinaId]
+  );
+  return result.rows.map((row) => ({
+    id: Number(row.id),
+    disciplina_id: String(row.disciplina_id),
+    semestre: String(row.semestre),
+    status: row.status != null ? String(row.status) : null,
+    nota_final: row.nota_final != null ? Number(row.nota_final) : null,
+    manual: Number(row.manual ?? 0),
+  }));
 }
 
 export async function pgGetIntegralizacao(): Promise<IntegralizacaoRow[]> {
