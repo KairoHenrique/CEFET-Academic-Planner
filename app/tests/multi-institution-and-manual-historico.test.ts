@@ -10,6 +10,7 @@ import {
   resolveInstituicaoIdForCurso,
 } from "../src/lib/auth/account/institution-catalog";
 import {
+  APP_CURSO_IDS,
   listCursosByInstituicao,
   resolveCursoInstituicaoId,
 } from "../src/lib/auth/account/curso-catalog";
@@ -414,5 +415,20 @@ describe("Isolamento entre instituições (UFCIMG × UEMG)", () => {
         instituicaoId: "uemg-div",
       })
     );
+  });
+
+  it("migration 20261224170000_allow_uemg_curso_id atualiza CHECK de app_profiles.curso_id", () => {
+    const sql = readFileSync(
+      join(
+        __dirname,
+        "../../supabase/migrations/20261224170000_allow_uemg_curso_id.sql"
+      ),
+      "utf8"
+    );
+    assert.match(sql, /DROP CONSTRAINT/);
+    assert.match(sql, /app_profiles_curso_id_check/);
+    for (const cursoId of APP_CURSO_IDS) {
+      assert.match(sql, new RegExp(`'${cursoId}'`));
+    }
   });
 });

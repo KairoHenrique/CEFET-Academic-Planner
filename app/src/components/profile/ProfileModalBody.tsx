@@ -10,10 +10,11 @@ interface ProfileModalBodyProps {
   data: PerfilResponse;
   isSaving: boolean;
   saveError: string | null;
-  onSaveContact: (input: { email: string; phone: string }) => Promise<void>;
-  onSwitchInstitution?: (input: {
-    instituicaoId: AppInstituicaoId;
-    cursoId: AppCursoId;
+  onSaveAccount: (input: {
+    email?: string;
+    phone?: string;
+    instituicaoId?: AppInstituicaoId;
+    cursoId?: AppCursoId;
     portalPassword?: string;
   }) => Promise<void>;
   onToggleNotification: (
@@ -27,8 +28,7 @@ export function ProfileModalBody({
   data,
   isSaving,
   saveError,
-  onSaveContact,
-  onSwitchInstitution,
+  onSaveAccount,
   onToggleNotification,
 }: ProfileModalBodyProps) {
   const { profile, account, sync, notifications } = data;
@@ -60,8 +60,7 @@ export function ProfileModalBody({
         profile={profile}
         account={account}
         isSaving={isSaving}
-        onSaveContact={onSaveContact}
-        onSwitchInstitution={onSwitchInstitution}
+        onSaveAccount={onSaveAccount}
       />
 
       <ProfileNotificationSection

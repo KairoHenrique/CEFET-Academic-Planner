@@ -38,10 +38,11 @@ interface ProfileAccountSectionProps {
   profile: PerfilAluno | null;
   account: PerfilAccount;
   isSaving: boolean;
-  onSaveContact: (input: { email: string; phone: string }) => Promise<void>;
-  onSwitchInstitution?: (input: {
-    instituicaoId: AppInstituicaoId;
-    cursoId: AppCursoId;
+  onSaveAccount: (input: {
+    email?: string;
+    phone?: string;
+    instituicaoId?: AppInstituicaoId;
+    cursoId?: AppCursoId;
     portalPassword?: string;
   }) => Promise<void>;
 }
@@ -50,8 +51,7 @@ export function ProfileAccountSection({
   profile,
   account,
   isSaving,
-  onSaveContact,
-  onSwitchInstitution,
+  onSaveAccount,
 }: ProfileAccountSectionProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draftEmail, setDraftEmail] = useState(account.email ?? "");
@@ -65,7 +65,6 @@ export function ProfileAccountSection({
     listCursosByInstituicao(currentInstituicaoId)[0] ??
     "eng-computacao";
 
-  const [isSwitching, setIsSwitching] = useState(false);
   const [draftInstituicaoId, setDraftInstituicaoId] =
     useState<AppInstituicaoId>(currentInstituicaoId);
   const [draftCursoId, setDraftCursoId] = useState<AppCursoId>(currentCursoId);
@@ -75,16 +74,17 @@ export function ProfileAccountSection({
     if (!isEditing) {
       setDraftEmail(account.email ?? "");
       setDraftPhone(account.phone ?? "");
-    }
-  }, [account.email, account.phone, isEditing]);
-
-  useEffect(() => {
-    if (!isSwitching) {
       setDraftInstituicaoId(currentInstituicaoId);
       setDraftCursoId(currentCursoId);
       setDraftPortalPassword("");
     }
-  }, [currentInstituicaoId, currentCursoId, isSwitching]);
+  }, [
+    account.email,
+    account.phone,
+    currentInstituicaoId,
+    currentCursoId,
+    isEditing,
+  ]);
 
   const instituicaoOptions = useMemo(
     () =>
@@ -105,6 +105,10 @@ export function ProfileAccountSection({
   );
 
   const draftInstituicao = getInstituicaoConfig(draftInstituicaoId);
+  const institutionChanged =
+    Boolean(account.instituicaoId) &&
+    (draftInstituicaoId !== currentInstituicaoId ||
+      draftCursoId !== currentCursoId);
 
   const handleDraftInstituicaoChange = (next: AppInstituicaoId) => {
     setDraftInstituicaoId(next);
@@ -115,25 +119,41 @@ export function ProfileAccountSection({
   };
 
   const handleSave = async () => {
-    try {
-      await onSaveContact({ email: draftEmail, phone: draftPhone });
-      setIsEditing(false);
-    } catch {
-      // Erro exibido pelo modal pai.
-    }
-  };
+    const emailChanged = draftEmail.trim() !== (account.email ?? "").trim();
+    const phoneChanged = draftPhone.trim() !== (account.phone ?? "").trim();
+    const trimmedPassword = draftPortalPassword.trim();
+    const passwordChanged = Boolean(trimmedPassword);
 
-  const handleSaveInstitution = async () => {
-    if (!onSwitchInstitution) return;
+    if (!emailChanged && !phoneChanged && !institutionChanged && !passwordChanged) {
+      setIsEditing(false);
+      return;
+    }
+
+    const payload: {
+      email?: string;
+      phone?: string;
+      instituicaoId?: AppInstituicaoId;
+      cursoId?: AppCursoId;
+      portalPassword?: string;
+    } = {};
+
+    if (emailChanged) {
+      payload.email = draftEmail;
+    }
+    if (phoneChanged) {
+      payload.phone = draftPhone;
+    }
+    if (institutionChanged) {
+      payload.instituicaoId = draftInstituicaoId;
+      payload.cursoId = draftCursoId;
+    }
+    if (passwordChanged) {
+      payload.portalPassword = draftPortalPassword;
+    }
+
     try {
-      await onSwitchInstitution({
-        instituicaoId: draftInstituicaoId,
-        cursoId: draftCursoId,
-        portalPassword: draftPortalPassword.trim()
-          ? draftPortalPassword
-          : undefined,
-      });
-      setIsSwitching(false);
+      await onSaveAccount(payload);
+      setIsEditing(false);
       setDraftPortalPassword("");
     } catch {
       // Erro exibido pelo modal pai.
@@ -150,14 +170,11 @@ export function ProfileAccountSection({
           <button
             type="button"
             className="profile-edit-link"
-            onClick={() => {
-              setIsSwitching(false);
-              setIsEditing(true);
-            }}
+            onClick={() => setIsEditing(true)}
             disabled={isSaving}
           >
             <Icon name="edit" size={12} />
-            Editar contato
+            Editar dados
           </button>
         ) : (
           <div className="profile-contact-actions">
@@ -200,41 +217,8 @@ export function ProfileAccountSection({
             placeholder="(31) 99999-9999"
             disabled={isSaving}
           />
-        </div>
-      ) : null}
-
-      <dl className="profile-info-list">
-        <ProfileInfoRow label="Instituição" value={currentInstituicao.label} />
-        <ProfileInfoRow label="Matrícula" value={profile?.matricula ?? "—"} />
-        <ProfileInfoRow label="CPF" value={formatCpf(account.cpf)} />
-        <ProfileInfoRow
-          label="E-mail da conta"
-          value={account.email ?? "Não informado"}
-        />
-        <ProfileInfoRow label="Celular" value={formatPhone(account.phone)} />
-        <ProfileInfoRow
-          label="Curso"
-          value={profile?.curso ?? resolveCursoLabel(currentCursoId)}
-        />
-      </dl>
-
-      {onSwitchInstitution && account.instituicaoId ? (
-        <div style={{ marginTop: 14 }}>
-          {!isSwitching ? (
-            <button
-              type="button"
-              className="profile-edit-link"
-              onClick={() => {
-                setIsEditing(false);
-                setIsSwitching(true);
-              }}
-              disabled={isSaving}
-            >
-              <Icon name="sync" size={12} />
-              Trocar faculdade / curso
-            </button>
-          ) : (
-            <div className="profile-contact-edit" style={{ marginTop: 8 }}>
+          {account.instituicaoId ? (
+            <div className="profile-edit-divider">
               <PlannerSelect
                 id="profile-instituicao"
                 label="Instituição"
@@ -259,32 +243,31 @@ export function ProfileAccountSection({
                 placeholder={`Informe se a senha do ${draftInstituicao.portalLabel} for diferente`}
                 disabled={isSaving}
               />
-              <p className="form-hint" style={{ margin: 0 }}>
-                Os dados de cada curso ficam isolados. Após trocar, clique em{" "}
-                <strong>Sync {draftInstituicao.portalLabel}</strong> para importar o novo portal.
-              </p>
-              <div className="profile-contact-actions" style={{ marginTop: 4 }}>
-                <button
-                  type="button"
-                  className="profile-edit-link"
-                  onClick={() => void handleSaveInstitution()}
-                  disabled={isSaving}
-                >
-                  {isSaving ? "Salvando…" : "Salvar troca"}
-                </button>
-                <button
-                  type="button"
-                  className="profile-cancel-link"
-                  onClick={() => setIsSwitching(false)}
-                  disabled={isSaving}
-                >
-                  Cancelar
-                </button>
-              </div>
+              {institutionChanged ? (
+                <p className="form-hint" style={{ margin: 0 }}>
+                  Os dados de cada curso ficam isolados. Após salvar, clique em{" "}
+                  <strong>Sync {draftInstituicao.portalLabel}</strong> para importar o novo portal.
+                </p>
+              ) : null}
             </div>
-          )}
+          ) : null}
         </div>
       ) : null}
+
+      <dl className="profile-info-list">
+        <ProfileInfoRow label="Instituição" value={currentInstituicao.label} />
+        <ProfileInfoRow label="Matrícula" value={profile?.matricula ?? "—"} />
+        <ProfileInfoRow label="CPF" value={formatCpf(account.cpf)} />
+        <ProfileInfoRow
+          label="E-mail da conta"
+          value={account.email ?? "Não informado"}
+        />
+        <ProfileInfoRow label="Celular" value={formatPhone(account.phone)} />
+        <ProfileInfoRow
+          label="Curso"
+          value={profile?.curso ?? resolveCursoLabel(currentCursoId)}
+        />
+      </dl>
     </section>
   );
 }

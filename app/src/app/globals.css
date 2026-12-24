@@ -839,6 +839,13 @@ a:hover {
   margin-bottom: var(--space-3);
 }
 
+.profile-edit-divider {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
 .profile-contact-actions {
   display: inline-flex;
   align-items: center;

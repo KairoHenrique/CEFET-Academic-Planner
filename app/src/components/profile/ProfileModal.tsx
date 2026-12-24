@@ -27,41 +27,56 @@ export function ProfileModal({
 }: ProfileModalProps) {
   const { patchProfile, patchProfileAsync, isSaving, error } = useProfileSettings();
 
-  const handleSaveContact = async (input: { email: string; phone: string }) => {
-    await patchProfileAsync({
-      email: input.email.trim() || null,
-      phone: input.phone.trim() || null,
-    });
-  };
-
-  const handleSwitchInstitution = async (input: {
-    instituicaoId: AppInstituicaoId;
-    cursoId: AppCursoId;
+  const handleSaveAccount = async (input: {
+    email?: string;
+    phone?: string;
+    instituicaoId?: AppInstituicaoId;
+    cursoId?: AppCursoId;
     portalPassword?: string;
   }) => {
-    await patchProfileAsync({
-      instituicaoId: input.instituicaoId,
-      cursoId: input.cursoId,
-      portalPassword: input.portalPassword,
-    });
+    const patch: {
+      email?: string | null;
+      phone?: string | null;
+      instituicaoId?: AppInstituicaoId;
+      cursoId?: AppCursoId;
+      portalPassword?: string;
+    } = {};
 
-    const current = getSession();
-    if (current) {
-      setSession({
-        ...current,
-        instituicaoId: input.instituicaoId,
-        cursoId: input.cursoId,
-      });
+    if (input.email !== undefined) {
+      patch.email = input.email.trim() || null;
     }
-    saveSelectedInstituicaoId(input.instituicaoId);
-    try {
-      localStorage.removeItem(AVATAR_INITIALS_KEY);
-    } catch {
-      // ignora
+    if (input.phone !== undefined) {
+      patch.phone = input.phone.trim() || null;
+    }
+    if (input.instituicaoId !== undefined && input.cursoId !== undefined) {
+      patch.instituicaoId = input.instituicaoId;
+      patch.cursoId = input.cursoId;
+    }
+    if (input.portalPassword !== undefined) {
+      patch.portalPassword = input.portalPassword;
     }
 
-    onClose();
-    window.location.reload();
+    await patchProfileAsync(patch);
+
+    if (input.cursoId && input.instituicaoId) {
+      const current = getSession();
+      if (current) {
+        setSession({
+          ...current,
+          instituicaoId: input.instituicaoId,
+          cursoId: input.cursoId,
+        });
+      }
+      saveSelectedInstituicaoId(input.instituicaoId);
+      try {
+        localStorage.removeItem(AVATAR_INITIALS_KEY);
+      } catch {
+        // ignora
+      }
+
+      onClose();
+      window.location.reload();
+    }
   };
 
   const handleToggleNotification = (
@@ -79,8 +94,7 @@ export function ProfileModal({
           data={data}
           isSaving={isSaving}
           saveError={error}
-          onSaveContact={handleSaveContact}
-          onSwitchInstitution={handleSwitchInstitution}
+          onSaveAccount={handleSaveAccount}
           onToggleNotification={handleToggleNotification}
           onClose={onClose}
         />
