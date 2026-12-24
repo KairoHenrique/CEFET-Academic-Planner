@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -37,6 +37,7 @@ import { loadPpcSeedData } from "../src/lib/db/ppc-seed-loader";
 import { getIntegrationTotalHours } from "../src/lib/integralizacao/ch-catalog";
 import { resolvePpcEmenta } from "../src/lib/disciplinas/resolve-ppc-ementa";
 import { isChGatedCapstone } from "../src/lib/mapa/period-ch-gates";
+import { assertSigaaPortalForProfile } from "../src/lib/sync/assert-portal-institution";
 
 describe("Multi-instituição — catálogo e regras acadêmicas", () => {
   it("lista UFCIMG e UEMG com metadados de portal e regras corretos", () => {
@@ -307,6 +308,77 @@ describe("Fase 1B — PPC oficial UEMG Divinópolis (Eng. Computação · Div 16
         ementa: "",
       }),
       true
+    );
+  });
+});
+
+describe("Isolamento entre instituições (UFCIMG × UEMG)", () => {
+  it("assertSigaaPortalForProfile permite UFCIMG e bloqueia UEMG (HTTP 422)", () => {
+    assert.doesNotThrow(() =>
+      assertSigaaPortalForProfile({
+        instituicaoId: "ufcimg-div",
+        cursoId: "eng-computacao",
+      })
+    );
+
+    assert.throws(
+      () =>
+        assertSigaaPortalForProfile({
+          instituicaoId: "uemg-div",
+          cursoId: "uemg-eng-computacao",
+        }),
+      (err: unknown) => {
+        return (
+          typeof err === "object" &&
+          err !== null &&
+          "status" in err &&
+          (err as { status: number }).status === 422
+        );
+      }
+    );
+  });
+
+  it("orchestrator, dev sync status, queries e mirror isolam UFCIMG de UEMG", () => {
+    const orchestratorSrc = readFileSync(
+      join(__dirname, "../src/lib/sync-orchestrator/run-orchestrator-tick.ts"),
+      "utf8"
+    );
+    assert.match(orchestratorSrc, /COALESCE\(instituicao_id, 'ufcimg-div'\) = 'ufcimg-div'/);
+    assert.match(orchestratorSrc, /curso_id NOT LIKE 'uemg-%'/);
+
+    const devStatusSrc = readFileSync(
+      join(__dirname, "../src/lib/dev-panel/get-dev-sync-status.ts"),
+      "utf8"
+    );
+    assert.match(devStatusSrc, /COALESCE\(instituicao_id, 'ufcimg-div'\) = 'ufcimg-div'/);
+    assert.match(devStatusSrc, /curso_id NOT LIKE 'uemg-%'/);
+
+    const queriesReadSrc = readFileSync(
+      join(__dirname, "../src/lib/db/postgres/queries-read.ts"),
+      "utf8"
+    );
+    assert.match(
+      queriesReadSrc,
+      /SELECT \* FROM tarefas WHERE user_id = \$1 AND curso_id = \$2/
+    );
+    assert.match(
+      queriesReadSrc,
+      /getInstituicaoForCurso\(cursoId\(\)\)\.portalProvider !== "sigaa"/
+    );
+
+    const mirrorTenantSrc = readFileSync(
+      join(__dirname, "../src/lib/sync-mirror/resolve-mirror-tenant.ts"),
+      "utf8"
+    );
+    assert.match(mirrorTenantSrc, /kind: "non_sigaa"/);
+
+    const mirrorTablesSrc = readFileSync(
+      join(__dirname, "../src/lib/sync-mirror/mirror-user-tables.ts"),
+      "utf8"
+    );
+    assert.match(
+      mirrorTablesSrc,
+      /DELETE FROM grupo_membros WHERE user_id = \$1 AND curso_id = \$2/
     );
   });
 });

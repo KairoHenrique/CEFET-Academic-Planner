@@ -6,7 +6,7 @@ import {
   readUserSqliteSnapshot,
   type GlobalSqliteSnapshot,
 } from "./read-sqlite-snapshot";
-import { resolveMirrorTenantByCpf } from "./resolve-mirror-tenant";
+import { lookupSigaaMirrorTenantByCpf } from "./resolve-mirror-tenant";
 
 export interface MirrorResult {
   ok: boolean;
@@ -117,7 +117,15 @@ export async function mirrorSyncToPostgres(
   }
 
   const pool = getMirrorPool();
-  const tenant = await resolveMirrorTenantByCpf(pool, username);
+  const lookup = await lookupSigaaMirrorTenantByCpf(pool, username);
+
+  if (lookup.kind === "non_sigaa") {
+    return skippedResult(
+      "Conta não pertence ao portal SIGAA — mirror abortado para evitar vazamento entre instituições."
+    );
+  }
+
+  const tenant = lookup.kind === "ok" ? lookup.tenant : null;
 
   let userMirrored = false;
   if (tenant) {

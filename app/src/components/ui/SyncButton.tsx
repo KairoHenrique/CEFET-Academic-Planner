@@ -1,18 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { SyncProgress } from "@/components/ui/SyncProgress";
+import {
+  getInstituicaoConfig,
+  getInstituicaoForCurso,
+  type AppInstituicaoConfig,
+} from "@/lib/auth/account/institution-catalog";
 import { getSyncCredentials, saveSyncCredentials } from "@/lib/auth/credentials";
 import { needsSyncPassword } from "@/lib/auth/sync-session";
-import { isCloudSession } from "@/lib/auth/session";
+import { getSession, isCloudSession } from "@/lib/auth/session";
 import { useSync } from "@/hooks/useSync";
 
 export function SyncButton() {
   const sync = useSync();
   const [passwordPromptOpen, setPasswordPromptOpen] = useState(false);
   const [password, setPassword] = useState("");
+  const [instituicao, setInstituicao] = useState<AppInstituicaoConfig>(() =>
+    getInstituicaoConfig("ufcimg-div")
+  );
+
+  useEffect(() => {
+    const session = getSession();
+    const resolved = session?.instituicaoId
+      ? getInstituicaoConfig(session.instituicaoId)
+      : getInstituicaoForCurso(session?.cursoId);
+    setInstituicao(resolved);
+  }, []);
+
+  if (!instituicao.portalSyncAvailable) {
+    return (
+      <div className="navbar-sync-wrap">
+        <button
+          type="button"
+          className="navbar-sync-btn"
+          disabled
+          title={`Sincronização automática com o ${instituicao.portalLabel} (${instituicao.shortLabel}) em desenvolvimento`}
+        >
+          <Icon name="sync" size={15} />
+          <span>{instituicao.portalLabel} em breve</span>
+        </button>
+      </div>
+    );
+  }
 
   const runSync = async (credentials?: {
     username: string;

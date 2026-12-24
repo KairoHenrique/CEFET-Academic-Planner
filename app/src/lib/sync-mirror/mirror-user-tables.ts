@@ -310,9 +310,10 @@ async function mirrorGrupoEIntegralizacao(
   tenant: MirrorTenant,
   snapshot: UserSqliteSnapshot
 ): Promise<void> {
-  await client.query("DELETE FROM grupo_membros WHERE user_id = $1", [
-    tenant.userId,
-  ]);
+  await client.query(
+    "DELETE FROM grupo_membros WHERE user_id = $1 AND curso_id = $2",
+    [tenant.userId, tenant.cursoId]
+  );
   await batchInsert(
     client,
     "grupo_membros",

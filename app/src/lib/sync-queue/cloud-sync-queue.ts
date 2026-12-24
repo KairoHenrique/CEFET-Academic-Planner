@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { ApiError, notFoundError, validationError } from "@/lib/api/errors";
 import { findEncryptedPasswordByCpf } from "@/lib/auth/account/profile-repository";
+import { assertSigaaPortalForCpf } from "@/lib/sync/assert-portal-institution";
 import { getPostgresPool } from "@/lib/db/postgres/pool";
 import { normalizeSyncMode } from "@/lib/sync-policy/resolve-sync-mode";
 import { sealQueuePassword } from "@/lib/sync-queue/queue-credential-seal";
@@ -224,6 +225,8 @@ async function reuseOrRedispatchActiveJob(options: {
 export async function enqueueCloudSyncJob(
   input: CloudEnqueueSyncInput
 ): Promise<EnqueueSyncJobResult> {
+  await assertSigaaPortalForCpf(input.username);
+
   const config = resolveWorkerDispatchConfig();
   if (!config) {
     throw new ApiError(
@@ -315,6 +318,8 @@ export async function runCloudSyncDirect(input: {
   jobId: string;
   payload?: unknown;
 }> {
+  await assertSigaaPortalForCpf(input.username);
+
   const config = resolveWorkerDispatchConfig();
   if (!config) {
     throw new ApiError(

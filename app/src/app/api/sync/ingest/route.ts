@@ -4,6 +4,7 @@ import { apiErrorResponse, apiSuccess } from "@/lib/api/response";
 import { unauthorizedError } from "@/lib/api/errors";
 import { resolveProfileFromAuthorization } from "@/lib/auth/account/resolve-profile-from-request";
 import { enforceSubscriptionAccessGate } from "@/lib/auth/access/access-gate";
+import { assertSigaaPortalForProfile } from "@/lib/sync/assert-portal-institution";
 import { isPostgresBackend } from "@/lib/db/backend/config";
 import { ensurePostgresReady } from "@/lib/db/bootstrap-postgres";
 import { ingestUserSnapshotForProfile } from "@/lib/sync-ingest/ingest-user-snapshot";
@@ -35,6 +36,7 @@ export const POST = async (request: Request) => {
     }
 
     await enforceSubscriptionAccessGate(profile);
+    assertSigaaPortalForProfile(profile);
 
     const body = await request.json();
     const { snapshot } = parseIngestSnapshotBody(body);

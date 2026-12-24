@@ -4,6 +4,7 @@ import { apiErrorResponse, apiSuccess } from "@/lib/api/response";
 import { ApiError, unauthorizedError, validationError } from "@/lib/api/errors";
 import { resolveProfileFromAuthorization } from "@/lib/auth/account/resolve-profile-from-request";
 import { enforceSubscriptionAccessGate } from "@/lib/auth/access/access-gate";
+import { assertSigaaPortalForProfile } from "@/lib/sync/assert-portal-institution";
 import { isPostgresBackend } from "@/lib/db/backend/config";
 import { ensurePostgresReady } from "@/lib/db/bootstrap-postgres";
 import { getPostgresPool } from "@/lib/db/postgres/pool";
@@ -51,6 +52,7 @@ export const POST = async (request: Request) => {
       throw unauthorizedError("Faça login para enviar o HTML do portal.");
     }
     await enforceSubscriptionAccessGate(profile);
+    assertSigaaPortalForProfile(profile);
 
     const body = (await request.json()) as Record<string, unknown>;
     const html = typeof body.portalHtml === "string" ? body.portalHtml : "";

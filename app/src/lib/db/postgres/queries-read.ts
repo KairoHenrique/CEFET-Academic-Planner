@@ -1,4 +1,5 @@
 import { resolveQueryCursoId } from "@/lib/db/resolve-query-curso-id";
+import { getInstituicaoForCurso } from "@/lib/auth/account/institution-catalog";
 import { getPostgresPool } from "@/lib/db/postgres/pool";
 import { getActiveTenantUserId } from "@/lib/db/postgres/tenant-context";
 import {
@@ -266,8 +267,8 @@ export async function pgGetTarefas(): Promise<TarefaRow[]> {
   }
 
   const result = await getPostgresPool().query(
-    `SELECT * FROM tarefas WHERE user_id = $1 ORDER BY data_fim, id`,
-    [userId]
+    `SELECT * FROM tarefas WHERE user_id = $1 AND curso_id = $2 ORDER BY data_fim, id`,
+    [userId, cursoId()]
   );
   return result.rows.map(mapTarefaRow);
 }
@@ -501,10 +502,14 @@ export function mapEventoCalendarioRow(
   };
 }
 
-/** Calendário acadêmico global — filtra linhas inválidas (espelha o purge SQLite). */
+/** Calendário acadêmico global — isolado ao portal SIGAA (evita vazamento UFCIMG → UEMG). */
 export async function pgGetCalendarioAcademico(): Promise<
   CalendarioAcademicoRow[]
 > {
+  if (getInstituicaoForCurso(cursoId()).portalProvider !== "sigaa") {
+    return [];
+  }
+
   const result = await getPostgresPool().query(
     `SELECT id, evento, data_inicio, data_fim, semestre
      FROM calendario_academico

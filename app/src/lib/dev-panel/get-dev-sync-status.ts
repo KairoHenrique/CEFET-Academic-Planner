@@ -146,6 +146,8 @@ async function listEligibleCpfsForDeepSync(): Promise<string[]> {
     `SELECT cpf FROM app_profiles
      WHERE sigaa_password_enc IS NOT NULL
        AND length(trim(sigaa_password_enc)) > 0
+       AND COALESCE(instituicao_id, 'ufcimg-div') = 'ufcimg-div'
+       AND curso_id NOT LIKE 'uemg-%'
      ORDER BY cpf`
   );
   return result.rows.map((row) => row.cpf);

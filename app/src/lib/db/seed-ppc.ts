@@ -6,18 +6,24 @@ import { loadPpcSeedData, type PpcSeedItem } from "@/lib/db/ppc-seed-loader";
 import { resolveQueryCursoId } from "@/lib/db/resolve-query-curso-id";
 
 function activeCursoId(): string {
+  const resolved = resolveQueryCursoId();
+  if (resolved.startsWith("uemg-")) {
+    return resolved;
+  }
   try {
     const aluno = getAluno();
     if (aluno && aluno.curso) {
       const c = aluno.curso.toLowerCase();
-      if (c.includes("computa")) return "eng-computacao";
-      if (c.includes("mecatr")) return "eng-mecatronica";
-      if (c.includes("moda")) return "design-moda";
+      if (!c.includes("uemg")) {
+        if (c.includes("computa")) return "eng-computacao";
+        if (c.includes("mecatr")) return "eng-mecatronica";
+        if (c.includes("moda")) return "design-moda";
+      }
     }
   } catch {
     // Ignora se a tabela não estiver pronta
   }
-  return resolveQueryCursoId();
+  return resolved;
 }
 
 function withResolvedEmenta(item: PpcSeedItem): PpcSeedItem["disciplina"] {

@@ -1,6 +1,9 @@
 import { ensureDbReady } from "@/lib/db/bootstrap";
 import { ensurePostgresReady } from "@/lib/db/bootstrap-postgres";
-import { isPostgresBackend } from "@/lib/db/backend/config";
+import {
+  isPostgresBackend,
+  resolveDefaultCursoId,
+} from "@/lib/db/backend/config";
 import { runWithUserDb } from "@/lib/db/connection-manager";
 import { runWithQueryCursoId } from "@/lib/auth/account/query-curso-context";
 import { withCloudPostgresClient } from "@/lib/db/postgres/cloud-request-client";
@@ -78,13 +81,16 @@ export function withDb<TContext = unknown>(
     return runWithUserDb(username, async () => {
       let localCursoId: string | undefined;
       try {
+        const defaultCurso = resolveDefaultCursoId();
         const { getAluno } = await import("@/lib/db/queries");
         const aluno = getAluno();
-        if (aluno && aluno.curso) {
+        if (aluno && aluno.curso && !defaultCurso.startsWith("uemg-")) {
           const c = aluno.curso.toLowerCase();
-          if (c.includes("computa")) localCursoId = "eng-computacao";
-          else if (c.includes("mecatr")) localCursoId = "eng-mecatronica";
-          else if (c.includes("moda")) localCursoId = "design-moda";
+          if (!c.includes("uemg")) {
+            if (c.includes("computa")) localCursoId = "eng-computacao";
+            else if (c.includes("mecatr")) localCursoId = "eng-mecatronica";
+            else if (c.includes("moda")) localCursoId = "design-moda";
+          }
         }
       } catch {
         // Ignora erros caso a tabela ainda não exista ou banco não esteja pronto
