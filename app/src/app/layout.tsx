@@ -22,7 +22,12 @@ export const metadata: Metadata = {
     template: "%s · ACME HUB",
   },
   description:
-    "ACME HUB — planejador acadêmico com sincronização ao SIGAA da UFCIMG",
+    "ACME HUB — planejador acadêmico com sincronização automática.",
+  appleWebApp: {
+    capable: true,
+    title: "ACME HUB",
+    statusBarStyle: "black-translucent",
+  },
 };
 
 export const viewport: Viewport = {

@@ -11,7 +11,6 @@ import { SyncButton } from "@/components/ui/SyncButton";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { ProfileMenu } from "@/components/profile/ProfileMenu";
-import { APP_RELEASE } from "@/config/app-download";
 
 function tutorialIdForHref(href: string): string {
   const map: Record<string, string> = {
@@ -144,15 +143,14 @@ export function Navbar() {
             </li>
           ))}
           <li className="mobile-nav-download">
-            <a
-              href={APP_RELEASE.apkPath}
+            <Link
+              href="/download"
               className="mobile-nav-download-btn"
-              rel="noopener noreferrer"
               onClick={() => setMobileOpen(false)}
             >
               <Icon name="download" size={18} />
-              <span>{APP_RELEASE.shortLabel}</span>
-            </a>
+              <span>Baixar / Instalar o app</span>
+            </Link>
           </li>
           <li className="mobile-nav-logout">
             <LogoutButton
