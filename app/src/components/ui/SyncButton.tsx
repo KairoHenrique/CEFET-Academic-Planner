@@ -109,7 +109,7 @@ export function SyncButton() {
         data-tutorial-id="sync-sigaa"
         onClick={handleClick}
         disabled={sync.syncing}
-        title="Sincronizar com SIGAA"
+        title={`Sincronizar com ${instituicao.portalLabel}`}
         aria-busy={sync.syncing}
         aria-expanded={passwordPromptOpen}
       >
@@ -118,13 +118,17 @@ export function SyncButton() {
           size={15}
           className={sync.syncing ? "sync-icon-spinning" : undefined}
         />
-        <span>{sync.syncing ? "Sincronizando" : "Sync SIGAA"}</span>
+        <span>
+          {sync.syncing
+            ? "Sincronizando"
+            : `Sync ${instituicao.portalLabel}`}
+        </span>
       </button>
 
       {passwordPromptOpen && !sync.syncing && (
         <form className="navbar-sync-password" onSubmit={handlePasswordSubmit}>
           <PasswordInput
-            label="Senha SIGAA"
+            label={`Senha ${instituicao.portalLabel}`}
             autoComplete="current-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}

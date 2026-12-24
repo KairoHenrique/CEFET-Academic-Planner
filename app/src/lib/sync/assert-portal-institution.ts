@@ -23,7 +23,24 @@ export function assertSigaaPortalForProfile(profile: {
   if (instituicao.portalProvider !== "sigaa") {
     throw new ApiError(
       "VALIDATION_ERROR",
-      `Sincronização automática com o ${instituicao.portalLabel} (${instituicao.shortLabel}) ainda está em desenvolvimento. Use o Mapa do Curso para marcar matérias concluídas.`,
+      `Sincronização automática com o ${instituicao.portalLabel} (${instituicao.shortLabel}) deve usar a rota /api/sync/${instituicao.portalProvider}.`,
+      422
+    );
+  }
+}
+
+export function assertLyceumPortalForProfile(profile: {
+  instituicaoId?: AppInstituicaoId;
+  cursoId?: string;
+}): void {
+  const instituicao = profile.instituicaoId
+    ? getInstituicaoConfig(profile.instituicaoId)
+    : getInstituicaoForCurso(profile.cursoId);
+
+  if (instituicao.portalProvider !== "lyceum") {
+    throw new ApiError(
+      "VALIDATION_ERROR",
+      `Conta ${instituicao.shortLabel} usa o portal ${instituicao.portalLabel}, não o Lyceum.`,
       422
     );
   }

@@ -58,7 +58,7 @@ describe("Multi-instituição — catálogo e regras acadêmicas", () => {
     assert.equal(uemg.portalLabel, "Lyceum");
     assert.equal(uemg.hasRu, false);
     assert.equal(uemg.normalizeChToCefetTiers, false);
-    assert.equal(uemg.portalSyncAvailable, false);
+    assert.equal(uemg.portalSyncAvailable, true);
     assert.deepEqual(uemg.rules, {
       gradeMax: 100,
       passingGrade: 60,

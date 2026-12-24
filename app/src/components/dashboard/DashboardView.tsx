@@ -44,12 +44,12 @@ export function DashboardView() {
       ? getInstituicaoConfig(session.instituicaoId)
       : getInstituicaoForCurso(session?.cursoId);
 
-    if (!instituicao.portalSyncAvailable) {
+    if (instituicao.portalProvider === "lyceum") {
       return (
         <PageGrid>
           <DashboardStateCard
-            title={`Sincronização com o ${instituicao.portalLabel} em breve`}
-            message={`Sua conta ${instituicao.campusLabel} já está pronta. A integração automática com o ${instituicao.portalLabel} será liberada na próxima etapa — enquanto isso você pode explorar o mapa do curso.`}
+            title={`Sincronize com o ${instituicao.portalLabel}`}
+            message={`Clique em "Sync ${instituicao.portalLabel}" na barra superior para importar seu histórico e disciplinas da ${instituicao.campusLabel} — ou abra o Mapa do Curso para marcar matérias concluídas.`}
             actionLabel="Abrir Mapa do Curso"
             actionHref="/mapa"
           />

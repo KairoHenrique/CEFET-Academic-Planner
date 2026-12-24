@@ -2,8 +2,13 @@ import {
   ApiClientError,
   getNotifications,
   notifySyncComplete,
+  postLyceumSync,
   postSyncQueue,
 } from "@/lib/api/client";
+import {
+  getInstituicaoConfig,
+  getInstituicaoForCurso,
+} from "@/lib/auth/account/institution-catalog";
 import { getSession } from "@/lib/auth/session";
 import { capturePreSyncNotificationBaseline } from "@/lib/notifications/notification-pre-sync-baseline";
 import { resolveQueueLane } from "@/lib/sync-queue/format-sync-queue-ui";
@@ -84,6 +89,26 @@ export async function runQueuedSyncClient(
 
   const session = getSession();
   const cloudSession = session?.mode === "cloud" && Boolean(session.accessToken);
+  const instituicao = session?.instituicaoId
+    ? getInstituicaoConfig(session.instituicaoId)
+    : getInstituicaoForCurso(session?.cursoId);
+
+  // UEMG / Lyceum: HTTP + JSON direto na Cloudflare Workers (sem worker SIGAA).
+  if (instituicao.portalProvider === "lyceum") {
+    onJobUpdate(null);
+    await captureNotificationBaselineBeforeSync();
+    onUiStep({ label: "Conectando ao Lyceum (UEMG)…", progress: 25 });
+    const result = await postLyceumSync({
+      password: creds.password || undefined,
+    });
+    if (result.steps?.length) {
+      await playSyncSteps(result.steps, onUiStep);
+    } else {
+      onUiStep({ label: "Sincronização Lyceum concluída!", progress: 100 });
+    }
+    notifySyncComplete();
+    return;
+  }
 
   // Sync híbrido: Servidor ACME (PC/Termux via túnel) é o caminho preferido.
   // Se o health do worker falhar, não enfileiramos job “cego” — caímos no

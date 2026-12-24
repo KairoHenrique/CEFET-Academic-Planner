@@ -56,7 +56,7 @@ const INSTITUICAO_CONFIGS: Record<AppInstituicaoId, AppInstituicaoConfig> = {
     portalProvider: "lyceum",
     portalLabel: "Lyceum",
     portalUrl: "https://uemg.lyceum.com.br/aluno/#/login",
-    portalSyncAvailable: false,
+    portalSyncAvailable: true,
     lmsProviders: ["microsoft-teams"],
     hasRu: false,
     normalizeChToCefetTiers: false,

@@ -432,6 +432,28 @@ export async function postSync(
   );
 }
 
+export interface LyceumSyncClientResponse {
+  ok: true;
+  portal: "lyceum";
+  steps: Array<{ label: string; progress: number }>;
+  stats: {
+    historico: number;
+    semestreAtual: number;
+    notas: number;
+    faltas: number;
+    tarefas: number;
+  };
+}
+
+export async function postLyceumSync(body?: {
+  password?: string;
+}): Promise<LyceumSyncClientResponse> {
+  return requestJson<LyceumSyncClientResponse>("/api/sync/lyceum", {
+    method: "POST",
+    body: JSON.stringify(body ?? {}),
+  });
+}
+
 export async function postSyncQueue(
   body: EnqueueSyncQueueBody
 ): Promise<EnqueueSyncQueueResponse> {
