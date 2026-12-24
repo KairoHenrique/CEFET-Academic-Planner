@@ -37,6 +37,8 @@ export interface RegisterAccountInput {
 export interface LoginAccountInput {
   cpf: string;
   password: string;
+  instituicaoId?: AppInstituicaoId;
+  cursoId?: AppCursoId;
 }
 
 export interface AuthSessionPayload {

@@ -1,7 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { ApiError, notFoundError, validationError } from "@/lib/api/errors";
-import { findEncryptedPasswordByCpf } from "@/lib/auth/account/profile-repository";
-import { assertSigaaPortalForCpf } from "@/lib/sync/assert-portal-institution";
+import {
+  findEncryptedPasswordByCpf,
+  findEncryptedPasswordByUserId,
+} from "@/lib/auth/account/profile-repository";
+import type { AppProfileRecord } from "@/lib/auth/account/types";
+import {
+  assertSigaaPortalForCpf,
+  assertSigaaPortalForProfile,
+} from "@/lib/sync/assert-portal-institution";
 import { getPostgresPool } from "@/lib/db/postgres/pool";
 import { normalizeSyncMode } from "@/lib/sync-policy/resolve-sync-mode";
 import { sealQueuePassword } from "@/lib/sync-queue/queue-credential-seal";
@@ -41,6 +48,7 @@ export interface CloudEnqueueSyncInput {
   trigger: CloudSyncTrigger;
   robot?: PgSyncJobRobot;
   idempotencyKey?: string;
+  profile?: AppProfileRecord | null;
 }
 
 export function isCloudSyncWorkerConfigured(): boolean {
@@ -91,10 +99,17 @@ export function parseCloudEnqueueRequest(body: unknown): CloudEnqueueSyncInput {
 }
 
 async function resolveCloudPasswordEnc(
-  input: Pick<CloudEnqueueSyncInput, "username" | "password">
+  input: Pick<CloudEnqueueSyncInput, "username" | "password" | "profile">
 ): Promise<string> {
   if (input.password) {
     return sealQueuePassword(input.password);
+  }
+
+  if (input.profile?.userId) {
+    const byUser = await findEncryptedPasswordByUserId(input.profile.userId);
+    if (byUser?.trim()) {
+      return byUser;
+    }
   }
 
   const stored = await findEncryptedPasswordByCpf(input.username);
@@ -225,7 +240,11 @@ async function reuseOrRedispatchActiveJob(options: {
 export async function enqueueCloudSyncJob(
   input: CloudEnqueueSyncInput
 ): Promise<EnqueueSyncJobResult> {
-  await assertSigaaPortalForCpf(input.username);
+  if (input.profile) {
+    assertSigaaPortalForProfile(input.profile);
+  } else {
+    await assertSigaaPortalForCpf(input.username);
+  }
 
   const config = resolveWorkerDispatchConfig();
   if (!config) {
@@ -312,13 +331,18 @@ export async function runCloudSyncDirect(input: {
   password?: string;
   mode: SyncMode;
   robot?: import("@/lib/worker/job-types").WorkerRobotId;
+  profile?: AppProfileRecord | null;
 }): Promise<{
   steps: Array<{ label: string; progress: number }>;
   partial?: boolean;
   jobId: string;
   payload?: unknown;
 }> {
-  await assertSigaaPortalForCpf(input.username);
+  if (input.profile) {
+    assertSigaaPortalForProfile(input.profile);
+  } else {
+    await assertSigaaPortalForCpf(input.username);
+  }
 
   const config = resolveWorkerDispatchConfig();
   if (!config) {

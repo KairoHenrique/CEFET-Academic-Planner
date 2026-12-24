@@ -1,7 +1,9 @@
 import { normalizeCpf } from "@/lib/auth/account/cpf";
 import {
   findEncryptedPasswordByCpf,
+  findEncryptedPasswordByUserId,
   updateSigaaPasswordEnc,
+  updateSigaaPasswordEncByUserId,
 } from "@/lib/auth/account/profile-repository";
 import { ApiError } from "@/lib/api/errors";
 import {
@@ -39,6 +41,38 @@ export async function persistServerSigaaCredentials(
   const normalized = normalizeCpf(cpf);
   const sealed = sealServerSigaaPassword(password);
   await updateSigaaPasswordEnc(normalized, sealed);
+}
+
+export async function persistServerPortalCredentialsByUserId(
+  userId: string,
+  password: string
+): Promise<void> {
+  const sealed = sealServerSigaaPassword(password);
+  await updateSigaaPasswordEncByUserId(userId, sealed);
+}
+
+export async function loadServerPortalCredentialsByUserId(
+  userId: string,
+  username: string
+): Promise<StoredSigaaCredentials | null> {
+  if (!isCredentialEncryptionConfigured()) {
+    return null;
+  }
+
+  const encrypted = await findEncryptedPasswordByUserId(userId);
+  if (!encrypted) {
+    return null;
+  }
+
+  try {
+    return {
+      username: normalizeCpf(username),
+      password: openServerSigaaPassword(encrypted),
+    };
+  } catch (error) {
+    logSafeError("[crypto] falha ao decifrar credencial server-side", error);
+    return null;
+  }
 }
 
 export async function loadServerSigaaCredentials(

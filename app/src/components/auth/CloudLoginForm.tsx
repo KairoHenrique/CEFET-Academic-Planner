@@ -1,30 +1,48 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/Input";
 import { PasswordInput } from "@/components/ui/PasswordInput";
+import { PlannerSelect } from "@/components/ui/PlannerSelect";
 import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
 import { PlannerNotice } from "@/components/ui/PlannerNotice";
 import { ApiClientError, postAuthLogin } from "@/lib/api/client";
+import type { AppCursoId } from "@/lib/auth/account/types";
 import { normalizeCpf, isValidCpf } from "@/lib/auth/account/cpf";
 import { formatCpfInput } from "@/lib/auth/account/format-auth-fields";
 import { persistCloudAuthSession } from "@/lib/auth/persist-cloud-session";
 import { resolvePostAuthRedirect } from "@/lib/billing/post-auth-redirect";
 import { redeemPendingGiftKeyAfterAuth } from "@/lib/billing/gift-keys/redeem-pending-gift-key-after-auth";
-import type { AuthInstituicaoOption } from "@/lib/types/auth-api";
+import type {
+  AuthCursoOption,
+  AuthInstituicaoOption,
+} from "@/lib/types/auth-api";
 
 interface CloudLoginFormProps {
   instituicao: AuthInstituicaoOption;
+  cursos: readonly AuthCursoOption[];
+  cursoId: AppCursoId;
+  onCursoChange: (cursoId: AppCursoId) => void;
 }
 
-export function CloudLoginForm({ instituicao }: CloudLoginFormProps) {
+export function CloudLoginForm({
+  instituicao,
+  cursos,
+  cursoId,
+  onCursoChange,
+}: CloudLoginFormProps) {
   const router = useRouter();
   const [cpf, setCpf] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorEpoch, setErrorEpoch] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+
+  const cursoOptions = useMemo(
+    () => cursos.map((curso) => ({ value: curso.id, label: curso.label })),
+    [cursos]
+  );
 
   const showError = (message: string) => {
     setErrorMessage(message);
@@ -46,6 +64,8 @@ export function CloudLoginForm({ instituicao }: CloudLoginFormProps) {
       const result = await postAuthLogin({
         cpf: normalizedCpf,
         password,
+        instituicaoId: instituicao.id,
+        cursoId,
       });
       persistCloudAuthSession(result);
       const giftRedeem = await redeemPendingGiftKeyAfterAuth();
@@ -73,6 +93,14 @@ export function CloudLoginForm({ instituicao }: CloudLoginFormProps) {
       role="tabpanel"
     >
       <div className="login-fields">
+        <PlannerSelect
+          id="login-curso"
+          label="Curso"
+          value={cursoId}
+          options={cursoOptions}
+          fullWidth
+          onChange={onCursoChange}
+        />
         <Input
           label="CPF"
           type="text"

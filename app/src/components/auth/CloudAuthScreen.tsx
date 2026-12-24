@@ -14,8 +14,11 @@ import {
   listInstituicoes,
   type AppInstituicaoId,
 } from "@/lib/auth/account/institution-catalog";
+import type { AppCursoId } from "@/lib/auth/account/types";
 import {
+  getSavedCursoId,
   getSavedInstituicaoId,
+  saveSelectedCursoId,
   saveSelectedInstituicaoId,
 } from "@/lib/auth/selected-institution";
 import type {
@@ -39,6 +42,7 @@ export function CloudAuthScreen({
   const [instituicaoId, setInstituicaoId] = useState<AppInstituicaoId>(
     DEFAULT_INSTITUICAO_ID
   );
+  const [cursoId, setCursoId] = useState<AppCursoId>("eng-computacao");
 
   useEffect(() => {
     if (searchParams.get("mode") === "register") {
@@ -47,7 +51,9 @@ export function CloudAuthScreen({
   }, [searchParams]);
 
   useEffect(() => {
-    setInstituicaoId(getSavedInstituicaoId());
+    const savedInst = getSavedInstituicaoId();
+    setInstituicaoId(savedInst);
+    setCursoId(getSavedCursoId(savedInst));
   }, []);
 
   const availableInstituicoes = useMemo<AuthInstituicaoOption[]>(() => {
@@ -98,9 +104,29 @@ export function CloudAuthScreen({
     [cursos, instituicaoId]
   );
 
+  const effectiveCursoId = useMemo<AppCursoId>(() => {
+    if (filteredCursos.some((curso) => curso.id === cursoId)) {
+      return cursoId;
+    }
+    return filteredCursos[0]?.id ?? getSavedCursoId(instituicaoId);
+  }, [filteredCursos, cursoId, instituicaoId]);
+
   const handleInstituicaoChange = (next: AppInstituicaoId) => {
     setInstituicaoId(next);
     saveSelectedInstituicaoId(next);
+    const nextCursos = cursos.filter((curso) => curso.instituicaoId === next);
+    const saved = getSavedCursoId(next);
+    const nextCurso =
+      nextCursos.some((curso) => curso.id === saved)
+        ? saved
+        : nextCursos[0]?.id ?? saved;
+    setCursoId(nextCurso);
+    saveSelectedCursoId(nextCurso);
+  };
+
+  const handleCursoChange = (next: AppCursoId) => {
+    setCursoId(next);
+    saveSelectedCursoId(next);
   };
 
   const portalLabel = selectedInstituicao.portalLabel;
@@ -127,11 +153,18 @@ export function CloudAuthScreen({
       </div>
       <AuthModeTabs mode={panel} onChange={setPanel} />
       {panel === "login" ? (
-        <CloudLoginForm instituicao={selectedInstituicao} />
+        <CloudLoginForm
+          instituicao={selectedInstituicao}
+          cursos={filteredCursos}
+          cursoId={effectiveCursoId}
+          onCursoChange={handleCursoChange}
+        />
       ) : (
         <RegisterForm
           instituicao={selectedInstituicao}
           cursos={filteredCursos}
+          cursoId={effectiveCursoId}
+          onCursoChange={handleCursoChange}
         />
       )}
     </LoginCard>

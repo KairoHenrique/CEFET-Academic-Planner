@@ -14,7 +14,11 @@ import {
   listCursosByInstituicao,
   resolveCursoInstituicaoId,
 } from "../src/lib/auth/account/curso-catalog";
-import { parseRegisterAccountRequest } from "../src/lib/auth/account/parse-account-request";
+import {
+  parseLoginAccountRequest,
+  parseRegisterAccountRequest,
+} from "../src/lib/auth/account/parse-account-request";
+import { buildInternalAuthEmail } from "../src/lib/auth/account/internal-auth-email";
 import {
   LEGAL_PRIVACY_VERSION,
   LEGAL_TERMS_VERSION,
@@ -39,7 +43,6 @@ import { getIntegrationTotalHours } from "../src/lib/integralizacao/ch-catalog";
 import { resolvePpcEmenta } from "../src/lib/disciplinas/resolve-ppc-ementa";
 import { isChGatedCapstone } from "../src/lib/mapa/period-ch-gates";
 import { assertSigaaPortalForProfile } from "../src/lib/sync/assert-portal-institution";
-import { parsePatchPerfilBody } from "../src/lib/api/validate";
 
 describe("Multi-instituição — catálogo e regras acadêmicas", () => {
   it("lista UFCIMG e UEMG com metadados de portal e regras corretos", () => {
@@ -387,45 +390,79 @@ describe("Isolamento entre instituições (UFCIMG × UEMG)", () => {
       join(__dirname, "../src/lib/auth/account/profile-repository.ts"),
       "utf8"
     );
-    assert.match(profileRepoSrc, /updateProfileInstitutionAndCourse/);
-    assert.match(profileRepoSrc, /DELETE FROM aluno WHERE user_id = \$1/);
+    assert.match(profileRepoSrc, /findProfileByCpfAndCurso/);
+    assert.match(profileRepoSrc, /findEncryptedPasswordByUserId/);
+    assert.doesNotMatch(profileRepoSrc, /updateProfileInstitutionAndCourse/);
+
+    const accountServiceSrc = readFileSync(
+      join(__dirname, "../src/lib/auth/account/account-service.ts"),
+      "utf8"
+    );
+    assert.match(accountServiceSrc, /findProfileByCpfAndCurso/);
+    assert.match(accountServiceSrc, /findProfileByEmailAndCurso/);
+    assert.match(accountServiceSrc, /persistServerPortalCredentialsByUserId/);
+
+    const lyceumSyncSrc = readFileSync(
+      join(__dirname, "../src/lib/lyceum/run-lyceum-sync.ts"),
+      "utf8"
+    );
+    assert.match(lyceumSyncSrc, /loadServerPortalCredentialsByUserId/);
+    assert.match(lyceumSyncSrc, /persistServerPortalCredentialsByUserId/);
   });
 
-  it("parsePatchPerfilBody valida troca de instituição/curso com segurança", () => {
-    const parsed = parsePatchPerfilBody({
+  it("buildInternalAuthEmail gera e-mail interno legado e por (cpf, cursoId)", () => {
+    assert.equal(
+      buildInternalAuthEmail("111.444.777-35"),
+      "cpf.11144477735@accounts.acme-hub.internal"
+    );
+    assert.equal(
+      buildInternalAuthEmail("111.444.777-35", "uemg-eng-computacao"),
+      "cpf.11144477735.uemg-eng-computacao@accounts.acme-hub.internal"
+    );
+    assert.equal(
+      buildInternalAuthEmail("111.444.777-35", "design-moda"),
+      "cpf.11144477735.design-moda@accounts.acme-hub.internal"
+    );
+  });
+
+  it("parseLoginAccountRequest aceita login por curso, legado sem curso e rejeita mismatch", () => {
+    const withCourse = parseLoginAccountRequest({
+      cpf: "111.444.777-35",
+      password: "secret",
       instituicaoId: "uemg-div",
       cursoId: "uemg-eng-computacao",
-      portalPassword: "novaSenha123",
     });
-    assert.equal(parsed.instituicaoId, "uemg-div");
-    assert.equal(parsed.cursoId, "uemg-eng-computacao");
-    assert.equal(parsed.portalPassword, "novaSenha123");
+    assert.equal(withCourse.instituicaoId, "uemg-div");
+    assert.equal(withCourse.cursoId, "uemg-eng-computacao");
 
-    // Rejeita curso de outra instituição
+    const legacy = parseLoginAccountRequest({
+      cpf: "111.444.777-35",
+      password: "secret",
+    });
+    assert.equal(legacy.instituicaoId, undefined);
+    assert.equal(legacy.cursoId, undefined);
+
     assert.throws(() =>
-      parsePatchPerfilBody({
+      parseLoginAccountRequest({
+        cpf: "111.444.777-35",
+        password: "secret",
         instituicaoId: "ufcimg-div",
         cursoId: "uemg-eng-computacao",
       })
     );
-
-    // Rejeita instituição sem curso
-    assert.throws(() =>
-      parsePatchPerfilBody({
-        instituicaoId: "uemg-div",
-      })
-    );
   });
 
-  it("migration 20261224170000_allow_uemg_curso_id atualiza CHECK de app_profiles.curso_id", () => {
+  it("migration 20261224180000_multi_account_per_course isola contas por (cpf, curso_id)", () => {
     const sql = readFileSync(
       join(
         __dirname,
-        "../../supabase/migrations/20261224170000_allow_uemg_curso_id.sql"
+        "../../supabase/migrations/20261224180000_multi_account_per_course.sql"
       ),
       "utf8"
     );
-    assert.match(sql, /DROP CONSTRAINT/);
+    assert.match(sql, /DROP INDEX IF EXISTS public\.idx_app_profiles_cpf/);
+    assert.match(sql, /idx_app_profiles_cpf_curso/);
+    assert.match(sql, /idx_app_profiles_email_curso_lower/);
     assert.match(sql, /app_profiles_curso_id_check/);
     for (const cursoId of APP_CURSO_IDS) {
       assert.match(sql, new RegExp(`'${cursoId}'`));

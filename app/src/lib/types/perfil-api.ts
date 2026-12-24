@@ -76,10 +76,6 @@ export interface PerfilResponse {
 export interface PatchPerfilBody {
   email?: string | null;
   phone?: string | null;
-  instituicaoId?: AppInstituicaoId;
-  cursoId?: AppCursoId;
-  /** Senha opcional do novo portal (SIGAA/Lyceum) ao trocar de instituição. */
-  portalPassword?: string;
   notifications?: Partial<NotificationPreferences>;
   /** Merge: códigos enviados atualizam o mapa na nuvem. */
   subjectPriorities?: Record<string, PriorityLevel>;

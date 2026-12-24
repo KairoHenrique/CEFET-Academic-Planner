@@ -140,5 +140,33 @@ export function parseLoginAccountRequest(body: unknown): LoginAccountInput {
     throw validationError("Senha inválida.");
   }
 
-  return { cpf, password };
+  let cursoId: LoginAccountInput["cursoId"];
+  const rawCursoId = payload.cursoId;
+  if (rawCursoId != null && rawCursoId !== "") {
+    if (typeof rawCursoId !== "string" || !isAppCursoId(rawCursoId.trim())) {
+      throw validationError("Curso inválido.");
+    }
+    cursoId = rawCursoId.trim() as NonNullable<LoginAccountInput["cursoId"]>;
+  }
+
+  let instituicaoId: LoginAccountInput["instituicaoId"];
+  const rawInstituicaoId = payload.instituicaoId;
+  if (rawInstituicaoId != null && rawInstituicaoId !== "") {
+    if (
+      typeof rawInstituicaoId !== "string" ||
+      !isAppInstituicaoId(rawInstituicaoId.trim())
+    ) {
+      throw validationError("Instituição inválida.");
+    }
+    instituicaoId = rawInstituicaoId.trim() as NonNullable<
+      LoginAccountInput["instituicaoId"]
+    >;
+    if (cursoId && resolveInstituicaoIdForCurso(cursoId) !== instituicaoId) {
+      throw validationError("Curso não pertence à instituição selecionada.");
+    }
+  } else if (cursoId) {
+    instituicaoId = resolveInstituicaoIdForCurso(cursoId);
+  }
+
+  return { cpf, password, instituicaoId, cursoId };
 }

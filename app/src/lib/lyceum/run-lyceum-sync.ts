@@ -1,8 +1,8 @@
 import { ApiError } from "@/lib/api/errors";
 import type { AppProfileRecord } from "@/lib/auth/account/types";
 import {
-  loadServerSigaaCredentials,
-  persistServerSigaaCredentials,
+  loadServerPortalCredentialsByUserId,
+  persistServerPortalCredentialsByUserId,
 } from "@/lib/crypto/server-sigaa-credential-store";
 import { getPostgresPool } from "@/lib/db/postgres/pool";
 import { buildLyceumSnapshot } from "@/lib/lyceum/build-lyceum-snapshot";
@@ -32,7 +32,8 @@ export async function runLyceumSyncForProfile(
   const supplied = passwordOverride?.trim();
   const password = supplied
     ? supplied
-    : (await loadServerSigaaCredentials(profile.cpf))?.password;
+    : (await loadServerPortalCredentialsByUserId(profile.userId, profile.cpf))
+        ?.password;
 
   if (!password) {
     throw new ApiError(
@@ -48,9 +49,10 @@ export async function runLyceumSyncForProfile(
   });
 
   if (supplied) {
-    await persistServerSigaaCredentials(profile.cpf, supplied).catch(
-      () => undefined
-    );
+    await persistServerPortalCredentialsByUserId(
+      profile.userId,
+      supplied
+    ).catch(() => undefined);
   }
 
   const snapshot = buildLyceumSnapshot(payload, profile.cursoId);

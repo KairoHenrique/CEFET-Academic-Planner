@@ -39,6 +39,16 @@ const RESOLVED_CURSO_ID_SQL = `CASE
   ELSE p.curso_id
 END`;
 
+const SIGAA_FIRST_ORDER_SQL = `ORDER BY CASE
+  WHEN COALESCE(p.instituicao_id, 'ufcimg-div') = 'ufcimg-div'
+   AND p.curso_id NOT LIKE 'uemg-%'
+  THEN 0 ELSE 1 END, p.created_at ASC`;
+
+const SIGAA_FIRST_ORDER_UNALIASED_SQL = `ORDER BY CASE
+  WHEN COALESCE(instituicao_id, 'ufcimg-div') = 'ufcimg-div'
+   AND curso_id NOT LIKE 'uemg-%'
+  THEN 0 ELSE 1 END, created_at ASC`;
+
 function mapProfileRow(row: ProfileRow): AppProfileRecord {
   const instituicaoId =
     row.instituicao_id && isAppInstituicaoId(row.instituicao_id)
@@ -65,8 +75,28 @@ export async function findProfileByEmail(
      FROM app_profiles p
      LEFT JOIN aluno a ON a.user_id = p.user_id
      WHERE lower(p.email) = lower($1)
+     ${SIGAA_FIRST_ORDER_SQL}
      LIMIT 1`,
     [email]
+  );
+
+  const row = result.rows[0];
+  return row ? mapProfileRow(row) : null;
+}
+
+export async function findProfileByEmailAndCurso(
+  email: string,
+  cursoId: AppCursoId
+): Promise<AppProfileRecord | null> {
+  const pool = getPostgresPool();
+  const result = await pool.query<ProfileRow>(
+    `SELECT p.user_id, p.cpf, p.email, p.telefone, p.instituicao_id,
+            ${RESOLVED_CURSO_ID_SQL} as curso_id, p.created_at
+     FROM app_profiles p
+     LEFT JOIN aluno a ON a.user_id = p.user_id
+     WHERE lower(p.email) = lower($1) AND p.curso_id = $2
+     LIMIT 1`,
+    [email, cursoId]
   );
 
   const row = result.rows[0];
@@ -83,6 +113,68 @@ export async function findCpfByUserId(userId: string): Promise<string | null> {
   return result.rows[0]?.cpf ?? null;
 }
 
+export async function hasEncryptedPasswordByUserId(
+  userId: string
+): Promise<boolean> {
+  const pool = getPostgresPool();
+  const result = await pool.query<{ has_password: boolean }>(
+    `SELECT (
+       sigaa_password_enc IS NOT NULL
+       AND length(trim(sigaa_password_enc)) > 0
+     ) AS has_password
+     FROM app_profiles
+     WHERE user_id = $1
+     LIMIT 1`,
+    [userId]
+  );
+
+  return Boolean(result.rows[0]?.has_password);
+}
+
+export async function findEncryptedPasswordByUserId(
+  userId: string
+): Promise<string | null> {
+  const pool = getPostgresPool();
+  const result = await pool.query<{ sigaa_password_enc: string }>(
+    `SELECT sigaa_password_enc
+     FROM app_profiles
+     WHERE user_id = $1
+     LIMIT 1`,
+    [userId]
+  );
+
+  return result.rows[0]?.sigaa_password_enc ?? null;
+}
+
+export async function updateSigaaPasswordEncByUserId(
+  userId: string,
+  sigaaPasswordEnc: string
+): Promise<void> {
+  const pool = getPostgresPool();
+  const result = await pool.query(
+    `UPDATE app_profiles
+     SET sigaa_password_enc = $2, updated_at = now()
+     WHERE user_id = $1`,
+    [userId, sigaaPasswordEnc]
+  );
+
+  if ((result.rowCount ?? 0) === 0) {
+    throw new Error("Perfil não encontrado para atualizar credencial do portal.");
+  }
+}
+
+export async function clearSigaaPasswordEncByUserId(
+  userId: string
+): Promise<void> {
+  const pool = getPostgresPool();
+  await pool.query(
+    `UPDATE app_profiles
+     SET sigaa_password_enc = NULL, updated_at = now()
+     WHERE user_id = $1`,
+    [userId]
+  );
+}
+
 export async function hasEncryptedPasswordByCpf(cpf: string): Promise<boolean> {
   const pool = getPostgresPool();
   const result = await pool.query<{ has_password: boolean }>(
@@ -92,6 +184,7 @@ export async function hasEncryptedPasswordByCpf(cpf: string): Promise<boolean> {
      ) AS has_password
      FROM app_profiles
      WHERE cpf = $1
+     ${SIGAA_FIRST_ORDER_UNALIASED_SQL}
      LIMIT 1`,
     [cpf]
   );
@@ -107,6 +200,7 @@ export async function findEncryptedPasswordByCpf(
     `SELECT sigaa_password_enc
      FROM app_profiles
      WHERE cpf = $1
+     ${SIGAA_FIRST_ORDER_UNALIASED_SQL}
      LIMIT 1`,
     [cpf]
   );
@@ -122,7 +216,12 @@ export async function updateSigaaPasswordEnc(
   const result = await pool.query(
     `UPDATE app_profiles
      SET sigaa_password_enc = $2, updated_at = now()
-     WHERE cpf = $1`,
+     WHERE user_id = (
+       SELECT user_id FROM app_profiles
+       WHERE cpf = $1
+       ${SIGAA_FIRST_ORDER_UNALIASED_SQL}
+       LIMIT 1
+     )`,
     [cpf, sigaaPasswordEnc]
   );
 
@@ -136,9 +235,33 @@ export async function clearSigaaPasswordEnc(cpf: string): Promise<void> {
   await pool.query(
     `UPDATE app_profiles
      SET sigaa_password_enc = NULL, updated_at = now()
-     WHERE cpf = $1`,
+     WHERE user_id = (
+       SELECT user_id FROM app_profiles
+       WHERE cpf = $1
+       ${SIGAA_FIRST_ORDER_UNALIASED_SQL}
+       LIMIT 1
+     )`,
     [cpf]
   );
+}
+
+export async function findProfileByCpfAndCurso(
+  cpf: string,
+  cursoId: AppCursoId
+): Promise<AppProfileRecord | null> {
+  const pool = getPostgresPool();
+  const result = await pool.query<ProfileRow>(
+    `SELECT p.user_id, p.cpf, p.email, p.telefone, p.instituicao_id,
+            ${RESOLVED_CURSO_ID_SQL} as curso_id, p.created_at
+     FROM app_profiles p
+     LEFT JOIN aluno a ON a.user_id = p.user_id
+     WHERE p.cpf = $1 AND p.curso_id = $2
+     LIMIT 1`,
+    [cpf, cursoId]
+  );
+
+  const row = result.rows[0];
+  return row ? mapProfileRow(row) : null;
 }
 
 export async function findProfileByCpf(
@@ -151,6 +274,7 @@ export async function findProfileByCpf(
      FROM app_profiles p
      LEFT JOIN aluno a ON a.user_id = p.user_id
      WHERE p.cpf = $1
+     ${SIGAA_FIRST_ORDER_SQL}
      LIMIT 1`,
     [cpf]
   );
@@ -170,6 +294,7 @@ export async function findSyncTenantByCpf(
      FROM app_profiles p
      LEFT JOIN aluno a ON a.user_id = p.user_id
      WHERE p.cpf = $1
+     ${SIGAA_FIRST_ORDER_SQL}
      LIMIT 1`,
     [cpf]
   );
@@ -285,9 +410,9 @@ export async function updateProfileContact(
   }
 
   if (nextEmail.toLowerCase() !== current.email.toLowerCase()) {
-    const existing = await findProfileByEmail(nextEmail);
+    const existing = await findProfileByEmailAndCurso(nextEmail, current.cursoId);
     if (existing && existing.userId !== userId) {
-      throw accountExistsError("Já existe uma conta com este e-mail.");
+      throw accountExistsError("Já existe uma conta com este e-mail neste curso.");
     }
   }
 
@@ -305,82 +430,6 @@ export async function updateProfileContact(
   }
 
   return mapProfileRow(row);
-}
-
-const CROSS_INSTITUTION_CONFIG_KEYS = [
-  "sync.last_at",
-  "sync.historico_at",
-  "sigaa.ch.total_curriculo",
-  "sigaa.ch.percent_integralizado",
-  "sigaa.ch.total_integralizado",
-  "sigaa.ch.from_historico_pdf",
-];
-
-/**
- * Troca a instituição/curso da conta existente sem criar nova conta.
- * Quando o curso/instituição muda, limpa `aluno`, `integralizacao` sincronizada
- * e chaves de CH/sync para impedir qualquer vazamento entre faculdades.
- * Os dados por disciplina (`historico`, `semestre_atual`, `notas`, `faltas`,
- * `tarefas`, `grupo_membros`, `eventos_calendario`) já são isolados por `curso_id`.
- */
-export async function updateProfileInstitutionAndCourse(
-  userId: string,
-  input: {
-    instituicaoId: AppInstituicaoId;
-    cursoId: AppCursoId;
-    sigaaPasswordEnc?: string;
-    clearCrossInstitutionState: boolean;
-  }
-): Promise<AppProfileRecord> {
-  const pool = getPostgresPool();
-  const client = await pool.connect();
-
-  try {
-    await client.query("BEGIN");
-
-    const params: unknown[] = [userId, input.instituicaoId, input.cursoId];
-    const passwordSql = input.sigaaPasswordEnc
-      ? `, sigaa_password_enc = $4`
-      : "";
-    if (input.sigaaPasswordEnc) {
-      params.push(input.sigaaPasswordEnc);
-    }
-
-    const result = await client.query<ProfileRow>(
-      `UPDATE app_profiles
-       SET instituicao_id = $2,
-           curso_id = $3${passwordSql},
-           updated_at = now()
-       WHERE user_id = $1
-       RETURNING user_id, cpf, email, telefone, instituicao_id, curso_id, created_at`,
-      params
-    );
-
-    const row = result.rows[0];
-    if (!row) {
-      throw notFoundError("Perfil não encontrado.");
-    }
-
-    if (input.clearCrossInstitutionState) {
-      await client.query(`DELETE FROM aluno WHERE user_id = $1`, [userId]);
-      await client.query(
-        `DELETE FROM integralizacao WHERE user_id = $1 AND COALESCE(manual, 0) = 0`,
-        [userId]
-      );
-      await client.query(
-        `DELETE FROM configuracoes WHERE user_id = $1 AND chave = ANY($2::text[])`,
-        [userId, CROSS_INSTITUTION_CONFIG_KEYS]
-      );
-    }
-
-    await client.query("COMMIT");
-    return mapProfileRow(row);
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
-  } finally {
-    client.release();
-  }
 }
 
 /** Atualiza last_seen_at no maximo a cada 1h (barato; usado pelo withDb). */

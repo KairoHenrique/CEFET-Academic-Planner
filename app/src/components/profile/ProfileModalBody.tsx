@@ -1,4 +1,3 @@
-import type { AppCursoId, AppInstituicaoId } from "@/lib/auth/account/types";
 import type { PerfilResponse } from "@/lib/types/perfil-api";
 import { Icon } from "@/components/ui/Icon";
 import { ProfileAccountSection } from "@/components/profile/ProfileAccountSection";
@@ -10,13 +9,7 @@ interface ProfileModalBodyProps {
   data: PerfilResponse;
   isSaving: boolean;
   saveError: string | null;
-  onSaveAccount: (input: {
-    email?: string;
-    phone?: string;
-    instituicaoId?: AppInstituicaoId;
-    cursoId?: AppCursoId;
-    portalPassword?: string;
-  }) => Promise<void>;
+  onSaveContact: (input: { email: string; phone: string }) => Promise<void>;
   onToggleNotification: (
     key: keyof PerfilResponse["notifications"],
     enabled: boolean
@@ -28,7 +21,7 @@ export function ProfileModalBody({
   data,
   isSaving,
   saveError,
-  onSaveAccount,
+  onSaveContact,
   onToggleNotification,
 }: ProfileModalBodyProps) {
   const { profile, account, sync, notifications } = data;
@@ -60,7 +53,7 @@ export function ProfileModalBody({
         profile={profile}
         account={account}
         isSaving={isSaving}
-        onSaveAccount={onSaveAccount}
+        onSaveContact={onSaveContact}
       />
 
       <ProfileNotificationSection

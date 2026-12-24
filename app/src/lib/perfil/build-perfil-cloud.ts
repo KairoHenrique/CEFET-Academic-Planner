@@ -12,7 +12,7 @@ import {
 } from "@/lib/perfil/build-perfil-cloud-data";
 import type { PerfilResponse, PerfilSubscription } from "@/lib/types/perfil-api";
 import { pgGetSubjectPriorities } from "@/lib/priority/subject-priorities-store";
-import { hasEncryptedPasswordByCpf } from "@/lib/auth/account/profile-repository";
+import { hasEncryptedPasswordByUserId } from "@/lib/auth/account/profile-repository";
 
 async function buildCloudSubscription(cpf: string): Promise<PerfilSubscription> {
   const access = await resolveSubscriptionAccessForCpf(cpf);
@@ -54,7 +54,7 @@ export async function buildPerfilCloud(
       phone: profile.telefone,
       instituicaoId: profile.instituicaoId,
       cursoId: profile.cursoId,
-      sigaaAuthError: !(await hasEncryptedPasswordByCpf(profile.cpf)),
+      sigaaAuthError: !(await hasEncryptedPasswordByUserId(profile.userId)),
     },
     subscription: await buildCloudSubscription(profile.cpf),
     sync: {

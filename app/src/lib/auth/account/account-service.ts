@@ -11,7 +11,8 @@ import { buildInternalAuthEmail } from "@/lib/auth/account/internal-auth-email";
 import {
   deleteProfileByUserId,
   findProfileByCpf,
-  findProfileByEmail,
+  findProfileByCpfAndCurso,
+  findProfileByEmailAndCurso,
   insertAppProfile,
 } from "@/lib/auth/account/profile-repository";
 import {
@@ -20,6 +21,7 @@ import {
 } from "@/lib/auth/account/supabase-auth-client";
 import type {
   AccountAuthResult,
+  AppCursoId,
   AuthSessionPayload,
   LoginAccountInput,
   RegisterAccountInput,
@@ -34,7 +36,10 @@ import {
 } from "@/lib/billing/access/resolve-subscription-access";
 import { applyReferralRewardOnRegister } from "@/lib/billing/referrals/apply-referral-rewards";
 import { createPendingReferralForRegister } from "@/lib/billing/referrals/create-pending-referral";
-import { persistServerSigaaCredentials, sealServerSigaaPassword } from "@/lib/crypto/server-sigaa-credential-store";
+import {
+  persistServerPortalCredentialsByUserId,
+  sealServerSigaaPassword,
+} from "@/lib/crypto/server-sigaa-credential-store";
 import { ensurePostgresReady } from "@/lib/db/bootstrap-postgres";
 import { resolveInstituicaoIdForCurso } from "@/lib/auth/account/institution-catalog";
 import { createServerSupabaseClient } from "@/lib/supabase/client";
@@ -80,18 +85,31 @@ export async function refreshAccountSession(
 
 async function signInWithInternalEmail(
   cpf: string,
-  password: string
+  password: string,
+  cursoId?: AppCursoId,
+  knownAuthEmail?: string
 ): Promise<AccountAuthResult> {
-  const profile = await findProfileByCpf(cpf);
+  const profile = cursoId
+    ? await findProfileByCpfAndCurso(cpf, cursoId)
+    : await findProfileByCpf(cpf);
   if (!profile) {
     throw invalidCredentialsError("CPF ou senha incorretos.");
   }
 
   // Cybersec: Verifica se a conta está bloqueada por excesso de tentativas
+  const lockoutKey = `${cpf}:${profile.cursoId}`;
   const { checkAccountLockout, recordFailedLogin, resetFailedLogin } = await import("@/lib/security/rate-limit");
-  await checkAccountLockout(cpf);
+  await checkAccountLockout(lockoutKey);
 
-  const authEmail = buildInternalAuthEmail(cpf);
+  let authEmail = knownAuthEmail;
+  if (!authEmail) {
+    const admin = createServerSupabaseClient();
+    const { data: authUserData } = await admin.auth.admin.getUserById(
+      profile.userId
+    );
+    authEmail = authUserData.user?.email ?? buildInternalAuthEmail(cpf);
+  }
+
   const supabase = createAnonSupabaseClient();
   const { data, error } = await supabase.auth.signInWithPassword({
     email: authEmail,
@@ -100,14 +118,16 @@ async function signInWithInternalEmail(
 
   if (error || !data.session) {
     // Cybersec: Registra falha de login para possível bloqueio da conta
-    await recordFailedLogin(cpf);
+    await recordFailedLogin(lockoutKey);
     throw invalidCredentialsError("CPF ou senha incorretos.");
   }
 
   // Cybersec: Reset das falhas ao logar com sucesso
-  await resetFailedLogin(cpf);
+  await resetFailedLogin(lockoutKey);
 
-  await persistServerSigaaCredentials(cpf, password).catch(() => undefined);
+  await persistServerPortalCredentialsByUserId(profile.userId, password).catch(
+    () => undefined
+  );
   const subscription = await resolveAccountSubscription(cpf);
 
   return {
@@ -124,17 +144,20 @@ export async function registerAccount(
   assertCredentialHardeningForRuntime("cadastro cloud");
   await ensurePostgresReady();
 
-  const existingCpf = await findProfileByCpf(input.cpf);
+  const existingCpf = await findProfileByCpfAndCurso(input.cpf, input.cursoId);
   if (existingCpf) {
-    throw accountExistsError("Já existe uma conta com este CPF.");
+    throw accountExistsError("Já existe uma conta com este CPF neste curso.");
   }
 
-  const existingEmail = await findProfileByEmail(input.email);
+  const existingEmail = await findProfileByEmailAndCurso(
+    input.email,
+    input.cursoId
+  );
   if (existingEmail) {
-    throw accountExistsError("Já existe uma conta com este e-mail.");
+    throw accountExistsError("Já existe uma conta com este e-mail neste curso.");
   }
 
-  const authEmail = buildInternalAuthEmail(input.cpf);
+  const authEmail = buildInternalAuthEmail(input.cpf, input.cursoId);
   const admin = createServerSupabaseClient();
   const { data: created, error: createError } =
     await admin.auth.admin.createUser({
@@ -151,7 +174,7 @@ export async function registerAccount(
 
   if (createError || !created.user) {
     if (createError?.message?.toLowerCase().includes("already")) {
-      throw accountExistsError("Já existe uma conta com este CPF.");
+      throw accountExistsError("Já existe uma conta com este CPF neste curso.");
     }
     throw internalError("Não foi possível criar a conta.");
   }
@@ -188,7 +211,9 @@ export async function registerAccount(
     await enqueueSupportRegisterNotifyEmail(profile).catch(() => undefined);
     const sessionResult = await signInWithInternalEmail(
       input.cpf,
-      input.password
+      input.password,
+      input.cursoId,
+      authEmail
     );
     return {
       profile,
@@ -208,7 +233,7 @@ export async function loginAccount(
   assertCloudAccountAuthAvailable();
   assertCredentialHardeningForRuntime("login cloud");
   await ensurePostgresReady();
-  return signInWithInternalEmail(input.cpf, input.password);
+  return signInWithInternalEmail(input.cpf, input.password, input.cursoId);
 }
 
 export function guardCloudAccountRoute(): void {

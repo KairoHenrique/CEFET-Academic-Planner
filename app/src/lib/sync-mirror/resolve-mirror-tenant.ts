@@ -31,7 +31,15 @@ export async function lookupSigaaMirrorTenantByCpf(
   }
 
   const result = await pool.query(
-    "SELECT user_id, curso_id, instituicao_id FROM app_profiles WHERE cpf = $1 LIMIT 1",
+    `SELECT user_id, curso_id, instituicao_id
+     FROM app_profiles
+     WHERE cpf = $1
+     ORDER BY CASE
+       WHEN COALESCE(instituicao_id, 'ufcimg-div') = 'ufcimg-div'
+        AND curso_id NOT LIKE 'uemg-%'
+       THEN 0 ELSE 1 END,
+       created_at ASC
+     LIMIT 1`,
     [cpf]
   );
   const row = result.rows[0] as

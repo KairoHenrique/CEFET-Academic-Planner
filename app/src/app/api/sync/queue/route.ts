@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { apiErrorResponse, apiSuccess } from "@/lib/api/response";
 import { ApiError } from "@/lib/api/errors";
+import { resolveProfileFromAuthorization } from "@/lib/auth/account/resolve-profile-from-request";
 import { isCloudDeployment } from "@/lib/db/backend/config";
 import { runWithScraperSqlite } from "@/lib/db/backend/sqlite-guard";
 import { ensureDbReady } from "@/lib/db/bootstrap";
@@ -28,7 +29,10 @@ export const POST = async (request: Request) => {
       }
 
       const input = parseCloudEnqueueRequest(await request.json());
-      const result = await enqueueCloudSyncJob(input);
+      const profile = await resolveProfileFromAuthorization(
+        request.headers.get("Authorization")
+      );
+      const result = await enqueueCloudSyncJob({ ...input, profile });
 
       return apiSuccess(
         { ok: true as const, reused: result.reused, job: result.job },

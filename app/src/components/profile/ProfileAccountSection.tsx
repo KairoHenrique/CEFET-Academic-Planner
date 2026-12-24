@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
-import { PasswordInput } from "@/components/ui/PasswordInput";
-import { PlannerSelect } from "@/components/ui/PlannerSelect";
 import {
   listCursosByInstituicao,
   resolveCursoLabel,
@@ -12,7 +10,6 @@ import {
 import {
   DEFAULT_INSTITUICAO_ID,
   getInstituicaoConfig,
-  listInstituicoes,
 } from "@/lib/auth/account/institution-catalog";
 import type { AppCursoId, AppInstituicaoId } from "@/lib/auth/account/types";
 import type { PerfilAccount, PerfilAluno } from "@/lib/types/perfil-api";
@@ -38,20 +35,14 @@ interface ProfileAccountSectionProps {
   profile: PerfilAluno | null;
   account: PerfilAccount;
   isSaving: boolean;
-  onSaveAccount: (input: {
-    email?: string;
-    phone?: string;
-    instituicaoId?: AppInstituicaoId;
-    cursoId?: AppCursoId;
-    portalPassword?: string;
-  }) => Promise<void>;
+  onSaveContact: (input: { email: string; phone: string }) => Promise<void>;
 }
 
 export function ProfileAccountSection({
   profile,
   account,
   isSaving,
-  onSaveAccount,
+  onSaveContact,
 }: ProfileAccountSectionProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draftEmail, setDraftEmail] = useState(account.email ?? "");
@@ -65,96 +56,17 @@ export function ProfileAccountSection({
     listCursosByInstituicao(currentInstituicaoId)[0] ??
     "eng-computacao";
 
-  const [draftInstituicaoId, setDraftInstituicaoId] =
-    useState<AppInstituicaoId>(currentInstituicaoId);
-  const [draftCursoId, setDraftCursoId] = useState<AppCursoId>(currentCursoId);
-  const [draftPortalPassword, setDraftPortalPassword] = useState("");
-
   useEffect(() => {
     if (!isEditing) {
       setDraftEmail(account.email ?? "");
       setDraftPhone(account.phone ?? "");
-      setDraftInstituicaoId(currentInstituicaoId);
-      setDraftCursoId(currentCursoId);
-      setDraftPortalPassword("");
     }
-  }, [
-    account.email,
-    account.phone,
-    currentInstituicaoId,
-    currentCursoId,
-    isEditing,
-  ]);
-
-  const instituicaoOptions = useMemo(
-    () =>
-      listInstituicoes().map((inst) => ({
-        value: inst.id,
-        label: inst.label,
-      })),
-    []
-  );
-
-  const cursoOptions = useMemo(
-    () =>
-      listCursosByInstituicao(draftInstituicaoId).map((id) => ({
-        value: id,
-        label: resolveCursoLabel(id),
-      })),
-    [draftInstituicaoId]
-  );
-
-  const draftInstituicao = getInstituicaoConfig(draftInstituicaoId);
-  const institutionChanged =
-    Boolean(account.instituicaoId) &&
-    (draftInstituicaoId !== currentInstituicaoId ||
-      draftCursoId !== currentCursoId);
-
-  const handleDraftInstituicaoChange = (next: AppInstituicaoId) => {
-    setDraftInstituicaoId(next);
-    const cursos = listCursosByInstituicao(next);
-    if (!cursos.includes(draftCursoId) && cursos[0]) {
-      setDraftCursoId(cursos[0]);
-    }
-  };
+  }, [account.email, account.phone, isEditing]);
 
   const handleSave = async () => {
-    const emailChanged = draftEmail.trim() !== (account.email ?? "").trim();
-    const phoneChanged = draftPhone.trim() !== (account.phone ?? "").trim();
-    const trimmedPassword = draftPortalPassword.trim();
-    const passwordChanged = Boolean(trimmedPassword);
-
-    if (!emailChanged && !phoneChanged && !institutionChanged && !passwordChanged) {
-      setIsEditing(false);
-      return;
-    }
-
-    const payload: {
-      email?: string;
-      phone?: string;
-      instituicaoId?: AppInstituicaoId;
-      cursoId?: AppCursoId;
-      portalPassword?: string;
-    } = {};
-
-    if (emailChanged) {
-      payload.email = draftEmail;
-    }
-    if (phoneChanged) {
-      payload.phone = draftPhone;
-    }
-    if (institutionChanged) {
-      payload.instituicaoId = draftInstituicaoId;
-      payload.cursoId = draftCursoId;
-    }
-    if (passwordChanged) {
-      payload.portalPassword = draftPortalPassword;
-    }
-
     try {
-      await onSaveAccount(payload);
+      await onSaveContact({ email: draftEmail, phone: draftPhone });
       setIsEditing(false);
-      setDraftPortalPassword("");
     } catch {
       // Erro exibido pelo modal pai.
     }
@@ -174,7 +86,7 @@ export function ProfileAccountSection({
             disabled={isSaving}
           >
             <Icon name="edit" size={12} />
-            Editar dados
+            Editar contato
           </button>
         ) : (
           <div className="profile-contact-actions">
@@ -217,40 +129,6 @@ export function ProfileAccountSection({
             placeholder="(31) 99999-9999"
             disabled={isSaving}
           />
-          {account.instituicaoId ? (
-            <div className="profile-edit-divider">
-              <PlannerSelect
-                id="profile-instituicao"
-                label="Instituição"
-                value={draftInstituicaoId}
-                options={instituicaoOptions}
-                fullWidth
-                onChange={handleDraftInstituicaoChange}
-              />
-              <PlannerSelect
-                id="profile-curso"
-                label="Curso"
-                value={draftCursoId}
-                options={cursoOptions}
-                fullWidth
-                onChange={setDraftCursoId}
-              />
-              <PasswordInput
-                label={`Senha do ${draftInstituicao.portalLabel} (opcional)`}
-                autoComplete="new-password"
-                value={draftPortalPassword}
-                onChange={(event) => setDraftPortalPassword(event.target.value)}
-                placeholder={`Informe se a senha do ${draftInstituicao.portalLabel} for diferente`}
-                disabled={isSaving}
-              />
-              {institutionChanged ? (
-                <p className="form-hint" style={{ margin: 0 }}>
-                  Os dados de cada curso ficam isolados. Após salvar, clique em{" "}
-                  <strong>Sync {draftInstituicao.portalLabel}</strong> para importar o novo portal.
-                </p>
-              ) : null}
-            </div>
-          ) : null}
         </div>
       ) : null}
 

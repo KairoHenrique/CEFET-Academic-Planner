@@ -58,4 +58,6 @@ export interface RegisterAccountBody {
 export interface LoginAccountBody {
   cpf: string;
   password: string;
+  instituicaoId?: AppInstituicaoId;
+  cursoId?: AppCursoId;
 }

@@ -1,15 +1,6 @@
 import { validationError } from "@/lib/api/errors";
-import { resolveInstituicaoIdForCurso } from "@/lib/auth/account/institution-catalog";
-import {
-  updateProfileContact,
-  updateProfileInstitutionAndCourse,
-} from "@/lib/auth/account/profile-repository";
-import { runWithQueryCursoId } from "@/lib/auth/account/query-curso-context";
+import { updateProfileContact } from "@/lib/auth/account/profile-repository";
 import type { AppProfileRecord } from "@/lib/auth/account/types";
-import {
-  persistServerSigaaCredentials,
-  sealServerSigaaPassword,
-} from "@/lib/crypto/server-sigaa-credential-store";
 import { buildPerfilCloud } from "@/lib/perfil/build-perfil-cloud";
 import {
   normalizeOptionalEmail,
@@ -24,18 +15,10 @@ export async function patchPerfilCloud(
   body: PatchPerfilBody
 ): Promise<PerfilResponse> {
   const hasAccountPatch = body.email !== undefined || body.phone !== undefined;
-  const hasInstitutionPatch = body.cursoId !== undefined;
-  const hasPortalPasswordPatch = Boolean(body.portalPassword?.trim());
   const hasNotificationPatch = body.notifications !== undefined;
   const hasPriorityPatch = body.subjectPriorities !== undefined;
 
-  if (
-    !hasAccountPatch &&
-    !hasInstitutionPatch &&
-    !hasPortalPasswordPatch &&
-    !hasNotificationPatch &&
-    !hasPriorityPatch
-  ) {
+  if (!hasAccountPatch && !hasNotificationPatch && !hasPriorityPatch) {
     throw validationError("Nenhuma alteração informada.");
   }
 
@@ -54,32 +37,6 @@ export async function patchPerfilCloud(
     });
   }
 
-  if (hasInstitutionPatch && body.cursoId) {
-    const nextCursoId = body.cursoId;
-    const nextInstituicaoId = resolveInstituicaoIdForCurso(nextCursoId);
-    const changed =
-      nextCursoId !== updatedProfile.cursoId ||
-      nextInstituicaoId !== updatedProfile.instituicaoId;
-    const sigaaPasswordEnc = body.portalPassword?.trim()
-      ? sealServerSigaaPassword(body.portalPassword)
-      : undefined;
-
-    updatedProfile = await updateProfileInstitutionAndCourse(
-      updatedProfile.userId,
-      {
-        instituicaoId: nextInstituicaoId,
-        cursoId: nextCursoId,
-        sigaaPasswordEnc,
-        clearCrossInstitutionState: changed,
-      }
-    );
-  } else if (hasPortalPasswordPatch && body.portalPassword) {
-    await persistServerSigaaCredentials(
-      updatedProfile.cpf,
-      body.portalPassword
-    );
-  }
-
   if (hasNotificationPatch && body.notifications) {
     await pgMergeNotificationPreferences(
       updatedProfile.userId,
@@ -94,7 +51,5 @@ export async function patchPerfilCloud(
     );
   }
 
-  return runWithQueryCursoId(updatedProfile.cursoId, () =>
-    buildPerfilCloud(updatedProfile)
-  );
+  return buildPerfilCloud(updatedProfile);
 }

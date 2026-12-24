@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/Input";
 import { PasswordInput } from "@/components/ui/PasswordInput";
@@ -36,23 +36,21 @@ import type {
 interface RegisterFormProps {
   instituicao: AuthInstituicaoOption;
   cursos: readonly AuthCursoOption[];
+  cursoId: AppCursoId;
+  onCursoChange: (cursoId: AppCursoId) => void;
 }
 
-export function RegisterForm({ instituicao, cursos }: RegisterFormProps) {
+export function RegisterForm({
+  instituicao,
+  cursos,
+  cursoId,
+  onCursoChange,
+}: RegisterFormProps) {
   const router = useRouter();
-  const defaultCursoId = cursos[0]?.id ?? "eng-computacao";
 
   const [email, setEmail] = useState("");
   const [telefone, setTelefone] = useState("");
   const [cpf, setCpf] = useState("");
-  const [cursoId, setCursoId] = useState<AppCursoId>(defaultCursoId);
-
-  useEffect(() => {
-    if (cursos.length === 0) return;
-    if (!cursos.some((curso) => curso.id === cursoId)) {
-      setCursoId(cursos[0].id);
-    }
-  }, [cursos, cursoId]);
   const [password, setPassword] = useState("");
   const [legalAccepted, setLegalAccepted] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -181,7 +179,7 @@ export function RegisterForm({ instituicao, cursos }: RegisterFormProps) {
             value={cursoId}
             options={cursoOptions}
             fullWidth
-            onChange={setCursoId}
+            onChange={onCursoChange}
           />
           <span className="form-hint">
             Define qual PPC será usado no mapa e na integralização.
@@ -206,7 +204,9 @@ export function RegisterForm({ instituicao, cursos }: RegisterFormProps) {
         onChange={setLegalAccepted}
       />
 
-      {accountExists ? <RegisterAccountExistsNotice /> : null}
+      {accountExists ? (
+        <RegisterAccountExistsNotice portalLabel={instituicao.portalLabel} />
+      ) : null}
 
       {!accountExists ? (
         <div className="login-actions">

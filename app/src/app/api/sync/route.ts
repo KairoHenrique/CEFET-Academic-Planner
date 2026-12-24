@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { apiErrorResponse, apiSuccess } from "@/lib/api/response";
 import { parseSyncRequest } from "@/lib/api/validate";
 import { ApiError } from "@/lib/api/errors";
+import { resolveProfileFromAuthorization } from "@/lib/auth/account/resolve-profile-from-request";
 import { isCloudDeployment } from "@/lib/db/backend/config";
 import { runWithScraperSqlite } from "@/lib/db/backend/sqlite-guard";
 import { ensureDbReady } from "@/lib/db/bootstrap";
@@ -35,10 +36,14 @@ export const POST = async (request: Request) => {
         return buildPostgresSyncStubResponse();
       }
 
+      const profile = await resolveProfileFromAuthorization(
+        request.headers.get("Authorization")
+      );
       const result = await runCloudSyncDirect({
         username: credentials.username,
         password: credentials.password || undefined,
         mode,
+        profile,
       });
 
       return apiSuccess({
