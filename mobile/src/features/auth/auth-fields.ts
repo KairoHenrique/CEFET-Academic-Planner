@@ -1,4 +1,7 @@
-import type { AuthCursoOption } from "@acme/api-contracts";
+export {
+  DEFAULT_AUTH_CURSOS,
+  DEFAULT_AUTH_INSTITUICOES,
+} from "../../auth/institution-catalog";
 
 export function normalizeEmail(raw: string): string {
   return raw.trim().toLowerCase();
@@ -31,8 +34,8 @@ export function formatPhoneInput(raw: string): string {
   return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
 }
 
-export const LEGAL_TERMS_VERSION = "2026-07-01";
-export const LEGAL_PRIVACY_VERSION = "2026-07-01";
+export const LEGAL_TERMS_VERSION = "2026-09-18";
+export const LEGAL_PRIVACY_VERSION = "2026-09-18";
 
 export function buildLegalConsentPayload(accepted: boolean) {
   return {
@@ -42,10 +45,3 @@ export function buildLegalConsentPayload(accepted: boolean) {
     privacyVersion: LEGAL_PRIVACY_VERSION,
   };
 }
-
-/** Fallback se `/api/auth/config` falhar. */
-export const DEFAULT_AUTH_CURSOS: AuthCursoOption[] = [
-  { id: "eng-computacao", label: "Engenharia da Computação" },
-  { id: "eng-mecatronica", label: "Engenharia Mecatrônica" },
-  { id: "design-moda", label: "Design de Moda" },
-];

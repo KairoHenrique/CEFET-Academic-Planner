@@ -1,4 +1,17 @@
-import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Linking,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import {
+  getInstituicaoMetaForCurso,
+  resolveCursoLabel,
+} from "../../auth/institution-catalog";
+import { getSession } from "../../auth/session";
 import { brand } from "../../theme/brand";
 
 type GlossaryEntry = {
@@ -10,80 +23,163 @@ type GlossaryEntry = {
   regulation?: string;
 };
 
-/** Conteúdo espelhado de `ch-glossary.ts` (PPC Eng. Computação). */
-const CH_GLOSSARY: GlossaryEntry[] = [
-  {
-    title: "Obrigatória",
-    summary:
-      "Disciplinas e componentes da matriz curricular que você precisa cursar e aprovar.",
-    description:
-      "No SIGAA, somam-se as horas dos componentes curriculares obrigatórios do PPC — núcleo básico, tecnológico e profissional, incluindo laboratórios, PFC e estágio quando previstos como obrigatórios na grade. É o bloco principal da integralização.",
-    examples: [
-      "Cálculo I, Algoritmos e Estruturas de Dados, Engenharia de Software",
-      "Redes de Computadores, Arquitetura de Computadores, PFC e estágio curricular",
-    ],
-    ppcHours: 3105,
-    regulation:
-      "Engenharia de Computação — UFCIMG Divinópolis (PPC v2, 4.320 h totais)",
-  },
-  {
-    title: "Optativa (eletiva)",
-    summary:
-      "Eletivas do catálogo do seu curso, escolhidas por você na matrícula.",
-    description:
-      "Componentes optativos listados no PPC do Eng. Computação. No SIGAA costumam aparecer no 0º nível da matrícula. Contam aqui apenas eletivas do catálogo do curso — disciplina de outro curso ou IES entra em Complementar, não em Optativa.",
-    examples: [
-      "Ciência dos Dados, Inteligência Artificial (como optativa do PPC)",
-      "Computação Gráfica, Linguagens Formais — quando cursadas como eletiva",
-    ],
-    ppcHours: 360,
-    regulation: "Resoluções UFCIMG · catálogo de optativas do PPC",
-  },
-  {
-    title: "Complementar (ACC)",
-    summary:
-      "Atividades Complementares de Curso (ACC) homologadas fora da grade rígida.",
-    description:
-      "Eixo de Prática Profissional e Integração Curricular da UFCIMG. Inclui iniciação científica (até 360 h), monitoria (até 180 h), extensão comunitária (até 120 h), prática profissional (até 90 h) e outras ACC (até 120 h), com documentação e avaliação do colegiado. O app permite cadastrar horas que o SIGAA ainda não refletiu.",
-    examples: [
-      "IC/PIC, monitoria em disciplina da UFCIMG",
-      "Curso de idiomas, participação na Semana de C&T, disciplina de outra IES homologada",
-    ],
-    ppcHours: 375,
-    regulation:
-      "DECOM UFCIMG · Res. CEPE 24/08, CEPE 39/10, CGRAD 17/11 e 19/11",
-  },
-  {
-    title: "Extensão universitária",
-    summary:
-      "Ações de extensão (universidade ↔ sociedade), com meta ~10% da CH total.",
-    description:
-      "Atividades extensionistas registradas no SIGAA e vinculadas à política de extensão da UFCIMG (DEDC). O PPC exige cerca de 450 h (~10% de 4.320 h). Projetos, cursos, eventos e campanhas devem ser validados como extensão — não confundir com ACC genérica ou optativa.",
-    examples: [
-      "Projeto extensionista da UFCIMG com CH lançada em Extensão",
-      "Ação comunitária coordenada pela DEDC e validada no histórico",
-    ],
-    ppcHours: 450,
-    regulation: "Res. CEPE 04/22 · Política de Extensão UFCIMG",
-  },
-  {
-    title: "Flexibilizada",
-    summary:
-      "CH de vivências especiais previstas no PPC e validadas pelo colegiado.",
-    description:
-      "Horas reconhecidas por experiências ou equivalências fora do fluxo padrão da grade — intercâmbio homologado, validação de competência ou atividade flexibilizada prevista no regulamento do curso. O PPC reserva 30 h nesta categoria.",
-    examples: [
-      "Intercâmbio ou equivalência de disciplina aprovada pelo colegiado",
-      "Atividade flexibilizada prevista no PPC com validação formal",
-    ],
-    ppcHours: 30,
-    regulation:
-      "Engenharia de Computação — UFCIMG Divinópolis (PPC v2, 4.320 h totais)",
-  },
-];
+type PpcHoursByType = {
+  obrigatoria: number;
+  optativa: number;
+  complementar: number;
+  extensao: number;
+  flexibilizada: number;
+  total: number;
+};
 
-const INTRO =
-  "O SIGAA agrupa sua formação em cinco tipos de carga horária. Os totais exigidos vêm do PPC do curso; o progresso é atualizado pelo histórico escolar e pelas ACC homologadas.";
+function ppcHoursForCurso(cursoId?: string | null): PpcHoursByType {
+  switch (cursoId) {
+    case "eng-mecatronica":
+      return {
+        obrigatoria: 3450,
+        optativa: 270,
+        complementar: 150,
+        extensao: 435,
+        flexibilizada: 0,
+        total: 4305,
+      };
+    case "design-moda":
+      return {
+        obrigatoria: 1888,
+        optativa: 250,
+        complementar: 125,
+        extensao: 262,
+        flexibilizada: 75,
+        total: 2600,
+      };
+    case "uemg-eng-computacao":
+      return {
+        obrigatoria: 3525,
+        optativa: 225,
+        complementar: 150,
+        extensao: 405,
+        flexibilizada: 90,
+        total: 4395,
+      };
+    case "eng-computacao":
+    default:
+      return {
+        obrigatoria: 3105,
+        optativa: 360,
+        complementar: 375,
+        extensao: 450,
+        flexibilizada: 30,
+        total: 4320,
+      };
+  }
+}
+
+function buildGlossary(cursoId?: string | null): {
+  badge: string;
+  intro: string;
+  entries: GlossaryEntry[];
+  isUemg: boolean;
+} {
+  const inst = getInstituicaoMetaForCurso(cursoId);
+  const isUemg = inst.id === "uemg-div";
+  const hours = ppcHoursForCurso(cursoId);
+  const cursoLabel = resolveCursoLabel(cursoId);
+  const totalFormatted = hours.total.toLocaleString("pt-BR");
+  const regulationBase = `${cursoLabel} — ${inst.campusLabel} (PPC · ${totalFormatted} h totais)`;
+
+  const entries: GlossaryEntry[] = [
+    {
+      title: "Obrigatória",
+      summary:
+        "Disciplinas e componentes da matriz curricular que você precisa cursar e aprovar.",
+      description: `No ${inst.portalLabel}, somam-se as horas dos componentes curriculares obrigatórios do PPC — núcleo básico, profissionalizante e específico, incluindo laboratórios, TCC/PFC e estágio previstos na grade.`,
+      examples: [
+        "Disciplinas da grade obrigatória do seu PPC",
+        "Laboratórios, TCC/PFC e estágio curricular previstos na matriz",
+      ],
+      ppcHours: hours.obrigatoria,
+      regulation: regulationBase,
+    },
+    {
+      title: isUemg ? "Optativa" : "Optativa (eletiva)",
+      summary:
+        "Disciplinas optativas do catálogo do seu curso, escolhidas na matrícula.",
+      description: isUemg
+        ? "Componentes optativos listados no PPC de Engenharia da Computação (UEMG Divinópolis), totalizando 225 h (15 créditos)."
+        : `Componentes optativos listados no PPC do curso. No ${inst.portalLabel}, contam aqui apenas eletivas do catálogo do curso.`,
+      examples: [
+        "Optativas do catálogo do PPC do seu curso",
+        "Disciplinas homologadas pelo colegiado do curso",
+      ],
+      ppcHours: hours.optativa,
+      regulation: isUemg
+        ? regulationBase
+        : `Resoluções ${inst.shortLabel} · catálogo de optativas do PPC`,
+    },
+    {
+      title: "Complementar (ACC)",
+      summary:
+        "Atividades Complementares de Curso (ACC) homologadas fora da grade rígida.",
+      description: `Inclui iniciação científica, monitoria, extensão comunitária, eventos e cursos com validação do colegiado. Você pode cadastrar horas que o ${inst.portalLabel} ainda não refletiu.`,
+      examples: [
+        `IC/PIC e monitoria em disciplina da ${inst.shortLabel}`,
+        "Cursos, semanas acadêmicas e eventos com certificado homologado",
+      ],
+      ppcHours: hours.complementar,
+      regulation: isUemg
+        ? regulationBase
+        : `DECOM ${inst.shortLabel} · Res. CEPE 24/08, CEPE 39/10, CGRAD 17/11 e 19/11`,
+    },
+    {
+      title: "Extensão universitária",
+      summary:
+        "Ações de extensão (universidade ↔ sociedade), com meta proporcional do PPC.",
+      description: `Atividades extensionistas registradas no ${inst.portalLabel} e vinculadas à política de extensão da ${inst.shortLabel}.`,
+      examples: [
+        `Projeto extensionista da ${inst.shortLabel} com CH lançada em Extensão`,
+        "Ação comunitária validada no histórico escolar",
+      ],
+      ppcHours: hours.extensao,
+      regulation: isUemg
+        ? regulationBase
+        : `Res. CEPE 04/22 · Política de Extensão ${inst.shortLabel}`,
+    },
+    isUemg
+      ? {
+          title: "Eletiva",
+          summary:
+            "Disciplinas eletivas (Eletiva I e II) cursadas em outros cursos de graduação.",
+          description:
+            "Para enriquecimento cultural e atualização, o PPC exige 90 h (6 créditos) em disciplinas eletivas de qualquer outro curso de graduação da UEMG que não pertençam à matriz de Engenharia da Computação.",
+          examples: [
+            "Eletiva I (45h) e Eletiva II (45h) cursadas em outro curso de graduação",
+            "Disciplina fora da matriz de Eng. Computação validada como eletiva",
+          ],
+          ppcHours: hours.flexibilizada,
+          regulation: regulationBase,
+        }
+      : {
+          title: "Flexibilizada",
+          summary:
+            "CH de vivências especiais previstas no PPC e validadas pelo colegiado.",
+          description:
+            "Horas reconhecidas por experiências ou equivalências fora do fluxo padrão da grade — intercâmbio homologado, validação de competência ou atividade flexibilizada prevista no regulamento do curso.",
+          examples: [
+            "Intercâmbio ou equivalência de disciplina aprovada pelo colegiado",
+            "Atividade flexibilizada prevista no PPC com validação formal",
+          ],
+          ppcHours: hours.flexibilizada,
+          regulation: regulationBase,
+        },
+  ];
+
+  return {
+    badge: `${inst.shortLabel} · ${cursoLabel}`,
+    intro: `O ${inst.portalLabel} agrupa sua formação em cinco tipos de carga horária. Os totais exigidos vêm do PPC do seu curso; o progresso é atualizado pelo histórico escolar e pelas horas homologadas.`,
+    entries,
+    isUemg,
+  };
+}
 
 type Props = {
   open: boolean;
@@ -92,6 +188,9 @@ type Props = {
 
 /** Espelho de `ChGlossaryModal` + `ChGlossaryContent`. */
 export function ChGlossaryModal({ open, onClose }: Props) {
+  const cursoId = getSession()?.cursoId;
+  const { badge, intro, entries, isUemg } = buildGlossary(cursoId);
+
   return (
     <Modal
       visible={open}
@@ -103,11 +202,11 @@ export function ChGlossaryModal({ open, onClose }: Props) {
         <View style={styles.sheet}>
           <View style={styles.header}>
             <Text style={styles.title}>Entenda suas horas</Text>
-            <Text style={styles.badge}>UFCIMG · Eng. Computação</Text>
+            <Text style={styles.badge}>{badge}</Text>
           </View>
           <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
-            <Text style={styles.intro}>{INTRO}</Text>
-            {CH_GLOSSARY.map((entry) => (
+            <Text style={styles.intro}>{intro}</Text>
+            {entries.map((entry) => (
               <View key={entry.title} style={styles.item}>
                 <View style={styles.itemHeader}>
                   <Text style={styles.itemTitle}>{entry.title}</Text>
@@ -129,28 +228,34 @@ export function ChGlossaryModal({ open, onClose }: Props) {
                 ) : null}
               </View>
             ))}
-            <Text style={styles.footer}>
-              Fontes: PPC Eng. Computação (UFCIMG Divinópolis), portal DECOM —{" "}
-              <Text
-                style={styles.link}
-                onPress={() =>
-                  void Linking.openURL(
-                    "https://www.decom.cefetmg.br/ensino/graduacao/engenharia-de-computacao/atividades-complementares/"
-                  )
-                }
-              >
-                Atividades Complementares
+            {isUemg ? (
+              <Text style={styles.footer}>
+                Fonte: PPC Engenharia da Computação — UEMG Divinópolis (Res. COEPE/UEMG nº 293/2021 · Currículo Div 16).
               </Text>
-              {" · "}
-              <Text
-                style={styles.link}
-                onPress={() =>
-                  void Linking.openURL("https://www.dedc.cefetmg.br/faq/")
-                }
-              >
-                Extensão (DEDC)
+            ) : (
+              <Text style={styles.footer}>
+                Fontes: PPC UFCIMG Divinópolis, portal DECOM —{" "}
+                <Text
+                  style={styles.link}
+                  onPress={() =>
+                    void Linking.openURL(
+                      "https://www.decom.cefetmg.br/ensino/graduacao/engenharia-de-computacao/atividades-complementares/"
+                    )
+                  }
+                >
+                  Atividades Complementares
+                </Text>
+                {" · "}
+                <Text
+                  style={styles.link}
+                  onPress={() =>
+                    void Linking.openURL("https://www.dedc.cefetmg.br/faq/")
+                  }
+                >
+                  Extensão (DEDC)
+                </Text>
               </Text>
-            </Text>
+            )}
           </ScrollView>
           <Pressable style={styles.closeBtn} onPress={onClose}>
             <Text style={styles.closeText}>Fechar</Text>

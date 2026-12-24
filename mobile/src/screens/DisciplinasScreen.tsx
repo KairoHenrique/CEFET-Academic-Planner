@@ -102,7 +102,7 @@ export function DisciplinasScreen() {
     ? "Carregando disciplinas do semestre..."
     : items.length > 0
       ? `${items.length} matérias cursando · notas, faltas e atividades`
-      : "Sincronize com o SIGAA para ver suas disciplinas";
+      : "Sincronize com o portal para ver suas disciplinas";
 
   const ready = !loading || items.length > 0;
 
@@ -186,7 +186,7 @@ export function DisciplinasScreen() {
           message={
             query || filter !== "Todas"
               ? "Ajuste a busca ou o filtro para ver outras matérias."
-              : "Sincronize com o SIGAA para importar as disciplinas do semestre."
+              : "Sincronize com o portal para importar as disciplinas do semestre."
           }
         />
       ) : null}

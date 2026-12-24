@@ -23,6 +23,7 @@ import {
   resolveWebHref,
 } from "../auth/api";
 import { maskCpf } from "../auth/cpf";
+import { getInstituicaoMetaForCurso } from "../auth/institution-catalog";
 import { logoutLocal } from "../auth/logout";
 import { CalendarSyncSection } from "../device-calendar/CalendarSyncSection";
 import { formatPhoneInput } from "../features/auth/auth-fields";
@@ -240,6 +241,9 @@ export function PerfilScreen() {
               <Text style={cardStyles.cardTitle}>
                 {profile?.nome ?? "Aluno"}
               </Text>
+              <Text style={cardStyles.cardMeta}>
+                {getInstituicaoMetaForCurso(perfil.account.cursoId).label}
+              </Text>
               {profile?.status ? (
                 <Text style={cardStyles.cardMeta}>{profile.status}</Text>
               ) : null}
@@ -291,7 +295,10 @@ export function PerfilScreen() {
           <View style={cardStyles.card}>
             <Text style={cardStyles.cardTitle}>Sync</Text>
             <Text style={cardStyles.cardMeta}>
-              Intervalo automático: {perfil.sync.intervalMinutes} min
+              Intervalo automático:{" "}
+              {perfil.sync.intervalMinutes >= 60
+                ? `${Math.round(perfil.sync.intervalMinutes / 60)} h`
+                : `${perfil.sync.intervalMinutes} min`}
             </Text>
             <Text style={cardStyles.cardMeta}>
               Último sync:{" "}

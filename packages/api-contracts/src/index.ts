@@ -128,6 +128,8 @@ export interface RegisterAccountBody {
 export interface LoginAccountBody {
   cpf: string;
   password: string;
+  instituicaoId?: AppInstituicaoId;
+  cursoId?: AppCursoId;
 }
 
 export interface RefreshAccountBody {
@@ -588,6 +590,7 @@ export interface PerfilAccount {
   phone: string | null;
   instituicaoId?: AppInstituicaoId;
   cursoId?: AppCursoId;
+  sigaaAuthError?: boolean;
 }
 
 export interface PerfilSubscription {
@@ -619,9 +622,6 @@ export interface PerfilResponse {
 export interface PatchPerfilBody {
   email?: string | null;
   phone?: string | null;
-  instituicaoId?: AppInstituicaoId;
-  cursoId?: AppCursoId;
-  portalPassword?: string;
   notifications?: Partial<NotificationPreferences>;
   subjectPriorities?: Record<string, PriorityLevel>;
 }
@@ -795,4 +795,26 @@ export interface SyncQueueEnqueueResponse {
 export interface SyncQueueJobResponse {
   ok: true;
   job: SyncQueueJobView;
+}
+
+export interface LyceumSyncResponse {
+  ok: true;
+  portal: "lyceum";
+  steps: SyncStep[];
+  stats: {
+    historico: number;
+    semestreAtual: number;
+    notas: number;
+    faltas: number;
+    tarefas: number;
+  };
+}
+
+export interface PatchHistoricoBody {
+  completed: boolean;
+}
+
+export interface PatchHistoricoResponse {
+  ok: true;
+  historico: DisciplinaHistoricoDto;
 }

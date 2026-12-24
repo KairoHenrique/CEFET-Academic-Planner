@@ -7,9 +7,16 @@ type Props = {
   value: string;
   onChange: (cursoId: string) => void;
   disabled?: boolean;
+  showHint?: boolean;
 };
 
-export function CursoPicker({ cursos, value, onChange, disabled }: Props) {
+export function CursoPicker({
+  cursos,
+  value,
+  onChange,
+  disabled,
+  showHint = true,
+}: Props) {
   return (
     <View style={styles.wrap}>
       <Text style={styles.label}>Curso</Text>
@@ -32,9 +39,11 @@ export function CursoPicker({ cursos, value, onChange, disabled }: Props) {
           );
         })}
       </View>
-      <Text style={styles.hint}>
-        Define qual PPC será usado no mapa e na integralização.
-      </Text>
+      {showHint ? (
+        <Text style={styles.hint}>
+          Define qual PPC será usado no mapa e na integralização.
+        </Text>
+      ) : null}
     </View>
   );
 }

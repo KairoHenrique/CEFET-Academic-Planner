@@ -45,7 +45,7 @@ export function AcademicCalendarModule({ groups }: Props) {
     <Card tight style={styles.card}>
       <SectionHeader title="Calendário Acadêmico" icon="clipboard" />
       <Text style={styles.subtitle}>
-        Datas institucionais do SIGAA. Suas aulas aparecem no calendário acima
+        Datas institucionais do portal. Suas aulas aparecem no calendário acima
         (filtro Aula).
       </Text>
 

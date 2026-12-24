@@ -1,12 +1,19 @@
 import { DeviceEventEmitter } from "react-native";
 import type {
+  LyceumSyncResponse,
   SyncQueueEnqueueResponse,
   SyncQueueJobResponse,
   SyncQueueJobView,
   SyncStep,
 } from "@acme/api-contracts";
 import { ApiClientError, requestJson } from "../auth/api";
+import {
+  getInstituicaoMeta,
+  resolveInstituicaoIdForCurso,
+} from "../auth/institution-catalog";
 import { getSession } from "../auth/session";
+import { clearAcademicCache } from "../cache/academic-cache";
+import { getSigaaPassword } from "../device-sync/sigaa-password-store";
 import {
   DeviceSyncError,
   runOnDeviceFallbackSync,
@@ -152,6 +159,10 @@ export async function startManualLiteSync(): Promise<boolean> {
     return false;
   }
 
+  const inst = getInstituicaoMeta(
+    session.instituicaoId ?? resolveInstituicaoIdForCurso(session.cursoId)
+  );
+
   syncingLock = true;
   setState({
     syncing: true,
@@ -162,6 +173,28 @@ export async function startManualLiteSync(): Promise<boolean> {
   });
 
   try {
+    if (inst.portalProvider === "lyceum") {
+      setState({
+        progress: 25,
+        stepLabel: "Conectando ao Lyceum (UEMG)…",
+      });
+      const password = await getSigaaPassword().catch(() => null);
+      await requestJson<LyceumSyncResponse>("/api/sync/lyceum", {
+        method: "POST",
+        body: JSON.stringify(password ? { password } : {}),
+      });
+      await clearAcademicCache(session.userId).catch(() => undefined);
+      setState({
+        syncing: false,
+        progress: 100,
+        stepLabel: "Sincronização Lyceum concluída.",
+        error: null,
+        job: null,
+      });
+      DeviceEventEmitter.emit(SYNC_COMPLETE_EVENT);
+      return true;
+    }
+
     if (!(await isWorkerOnline())) {
       await runDeviceFallback();
       return true;
@@ -206,6 +239,7 @@ export async function startManualLiteSync(): Promise<boolean> {
     return true;
   } catch (error) {
     if (
+      inst.portalProvider === "sigaa" &&
       error instanceof ApiClientError &&
       (error.status === 503 || error.code === "SIGAA_OFFLINE")
     ) {

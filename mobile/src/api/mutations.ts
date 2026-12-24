@@ -2,11 +2,13 @@ import type {
   AttendanceSummary,
   CalendarEvent,
   IntegralizacaoResponse,
+  PatchHistoricoResponse,
   SubjectDetailResponse,
   SyncQueueEnqueueResponse,
 } from "@acme/api-contracts";
 import { ApiClientError, requestForm, requestJson } from "../auth/api";
 import { getSession } from "../auth/session";
+import { clearAcademicCache } from "../cache/academic-cache";
 
 export async function toggleTarefa(
   id: number,
@@ -333,5 +335,23 @@ export async function markNotificationsAsRead(
     method: "POST",
     body: JSON.stringify({ fingerprints }),
   });
+}
+
+export async function patchDisciplinaHistorico(
+  code: string,
+  completed: boolean
+): Promise<PatchHistoricoResponse> {
+  const result = await requestJson<PatchHistoricoResponse>(
+    `/api/disciplinas/${encodeURIComponent(code)}/historico`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ completed }),
+    }
+  );
+  const session = getSession();
+  if (session?.userId) {
+    await clearAcademicCache(session.userId).catch(() => undefined);
+  }
+  return result;
 }
 

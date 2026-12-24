@@ -15,6 +15,7 @@ type Props = {
   syncing?: boolean;
   /** Iniciais do aluno (site: KM) — nunca "Eu". */
   initials?: string;
+  portalLabel?: string;
 };
 
 /** Navbar F28 — logo real + ACME HUB + sino · sync · avatar · hamburger. */
@@ -28,6 +29,7 @@ export function F28Navbar({
   unreadCount = 0,
   syncing = false,
   initials = "",
+  portalLabel = "Portal",
 }: Props) {
   const insets = useSafeAreaInsets();
   const trimmed = initials.trim();
@@ -77,7 +79,9 @@ export function F28Navbar({
             }
             android_ripple={goldRipple}
             accessibilityLabel={
-              syncing ? "Sincronizando SIGAA" : "Sync SIGAA"
+              syncing
+                ? `Sincronizando ${portalLabel}`
+                : `Sync ${portalLabel}`
             }
             accessibilityState={{ busy: syncing, disabled: syncing }}
             disabled={syncing}

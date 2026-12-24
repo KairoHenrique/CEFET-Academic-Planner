@@ -8,6 +8,8 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { resolveChDisplayLabel } from "../../auth/institution-catalog";
+import { getSession } from "../../auth/session";
 import { brand } from "../../theme/brand";
 
 export const MANUAL_CH_TYPES = [
@@ -32,6 +34,7 @@ export function RegisterHoursModal({
   onClose,
   onSubmit,
 }: Props) {
+  const cursoId = getSession()?.cursoId;
   const [tipoCh, setTipoCh] = useState<ManualChType>("Complementar");
   const [horasValue, setHorasValue] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -87,7 +90,7 @@ export function RegisterHoursModal({
                   <Text
                     style={[styles.chipText, active && styles.chipTextActive]}
                   >
-                    {t}
+                    {resolveChDisplayLabel(t, cursoId)}
                   </Text>
                 </Pressable>
               );

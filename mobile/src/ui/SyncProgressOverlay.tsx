@@ -5,6 +5,11 @@ import {
   Text,
   View,
 } from "react-native";
+import {
+  getInstituicaoMeta,
+  resolveInstituicaoIdForCurso,
+} from "../auth/institution-catalog";
+import { getSession } from "../auth/session";
 import { resetSyncError } from "../sync/manual-lite-sync";
 import { useMobileSync } from "../sync/useMobileSync";
 import { brand } from "../theme/brand";
@@ -18,6 +23,10 @@ const ERROR_DISMISS_MS = 4500;
 export function SyncProgressOverlay() {
   const sync = useMobileSync();
   const [showError, setShowError] = useState(false);
+  const session = getSession();
+  const portalLabel = getInstituicaoMeta(
+    session?.instituicaoId ?? resolveInstituicaoIdForCurso(session?.cursoId)
+  ).portalLabel;
 
   useEffect(() => {
     if (sync.error && !sync.syncing) {
@@ -48,7 +57,7 @@ export function SyncProgressOverlay() {
           <View style={styles.copy}>
             <Text style={styles.title} numberOfLines={1}>
               Sincronizando…{" "}
-              <Text style={styles.step}>{sync.stepLabel || "SIGAA"}</Text>
+              <Text style={styles.step}>{sync.stepLabel || portalLabel}</Text>
             </Text>
             <View style={styles.barTrack}>
               <View

@@ -7,7 +7,7 @@ import { GOOGLE_CALENDAR_ADD_BY_URL, useCalendarSyncSettings } from "./useCalend
 
 const CATEGORY_LABELS: Record<CalendarSyncCategory, string> = {
   aulas: "Aulas (horários da grade)",
-  tarefas: "Tarefas e avaliações do SIGAA",
+  tarefas: "Tarefas e avaliações do portal",
   eventos: "Eventos e provas que você criou",
   academico: "Calendário acadêmico (matrícula, feriados…)",
 };

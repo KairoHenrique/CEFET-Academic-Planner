@@ -9,7 +9,12 @@ import {
   useNavigationState,
 } from "@react-navigation/native";
 import { getPerfil } from "../auth/api";
+import {
+  getInstituicaoMeta,
+  resolveInstituicaoIdForCurso,
+} from "../auth/institution-catalog";
 import { consumePostAuthNavigation } from "../auth/post-auth-nav";
+import { getSession } from "../auth/session";
 import { setAvatarFromNome, setAvatarInitials } from "../perfil/avatar-store";
 import { useAvatarInitials } from "../perfil/useAvatarInitials";
 import { startManualLiteSync } from "../sync/manual-lite-sync";
@@ -40,6 +45,7 @@ import { AppUpdateProvider } from "../features/updates";
 import { useDeviceCalendarAutoSync } from "../device-calendar/useDeviceCalendarAutoSync";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+const firstSyncTriggeredUsers = new Set<string>();
 
 function ShellChrome({ children }: { children: ReactNode }) {
   const navigation =
@@ -87,6 +93,16 @@ function ShellChrome({ children }: { children: ReactNode }) {
           } else if (perfil.profile?.nome) {
             await setAvatarFromNome(perfil.profile.nome);
           }
+          if (perfil.profile === null) {
+            const session = getSession();
+            if (
+              session?.userId &&
+              !firstSyncTriggeredUsers.has(session.userId)
+            ) {
+              firstSyncTriggeredUsers.add(session.userId);
+              void startManualLiteSync();
+            }
+          }
         } catch {
           /* offline / sem sync — mantém cache */
         }
@@ -107,6 +123,11 @@ function ShellChrome({ children }: { children: ReactNode }) {
     }, 280);
   }
 
+  const session = getSession();
+  const portalLabel = getInstituicaoMeta(
+    session?.instituicaoId ?? resolveInstituicaoIdForCurso(session?.cursoId)
+  ).portalLabel;
+
   return (
     <View style={styles.shell}>
       <F28Navbar
@@ -119,6 +140,7 @@ function ShellChrome({ children }: { children: ReactNode }) {
         syncing={sync.syncing}
         initials={initials}
         unreadCount={unreadCount}
+        portalLabel={portalLabel}
       />
       <SyncProgressOverlay />
       <View style={styles.content}>{children}</View>

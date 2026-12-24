@@ -17,7 +17,7 @@ import {
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { SubjectDetailResponse } from "@acme/api-contracts";
 import { ApiClientError, requestJson } from "../auth/api";
-import { patchAppearance } from "../api/mutations";
+import { patchAppearance, patchDisciplinaHistorico } from "../api/mutations";
 import { SubjectFaltasTab } from "../features/disciplinas/detail/SubjectFaltasTab";
 import {
   SubjectDetailEditModal,
@@ -55,6 +55,7 @@ export function DisciplinaDetailScreen() {
   const [groupOpen, setGroupOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [historyBusy, setHistoryBusy] = useState(false);
 
   const load = useCallback(async () => {
     setError(null);
@@ -138,6 +139,23 @@ export function DisciplinaDetailScreen() {
   async function onSaveEdit(payload: SubjectDetailEditPayload) {
     setEditOpen(false);
     await saveAppearance(payload);
+  }
+
+  async function onToggleManualHistorico(completed: boolean) {
+    setHistoryBusy(true);
+    setError(null);
+    try {
+      await patchDisciplinaHistorico(params.code, completed);
+      await load();
+    } catch (err) {
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Não foi possível atualizar o histórico manual."
+      );
+    } finally {
+      setHistoryBusy(false);
+    }
   }
 
   return (
@@ -258,6 +276,63 @@ export function DisciplinaDetailScreen() {
                 </View>
               ) : null}
             </View>
+          </Card>
+
+          <Card tight style={styles.historyCard}>
+            {data.historico?.syncedCompleted ? (
+              <View style={styles.historyRow}>
+                <Icon name="check" size={16} color={brand.success} />
+                <Text style={styles.historyDoneText}>
+                  Aprovada no histórico oficial
+                </Text>
+              </View>
+            ) : data.historico?.manual ? (
+              <View style={styles.historyRow}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={styles.historyManualTitle}>
+                    Marcada manualmente como concluída
+                  </Text>
+                  <Text style={styles.historyMeta}>
+                    Preservada automaticamente durante sincronizações.
+                  </Text>
+                </View>
+                <Pressable
+                  style={[
+                    styles.historyOutlineBtn,
+                    historyBusy && { opacity: 0.55 },
+                  ]}
+                  disabled={historyBusy}
+                  onPress={() => void onToggleManualHistorico(false)}
+                >
+                  <Text style={styles.historyOutlineText}>
+                    {historyBusy ? "…" : "Desmarcar"}
+                  </Text>
+                </Pressable>
+              </View>
+            ) : (
+              <View style={styles.historyRow}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={styles.historyManualTitle}>
+                    Já fez esta matéria?
+                  </Text>
+                  <Text style={styles.historyMeta}>
+                    Marque como concluída para desbloquear pré-requisitos no Mapa.
+                  </Text>
+                </View>
+                <Pressable
+                  style={[
+                    styles.historyGoldBtn,
+                    historyBusy && { opacity: 0.55 },
+                  ]}
+                  disabled={historyBusy}
+                  onPress={() => void onToggleManualHistorico(true)}
+                >
+                  <Text style={styles.historyGoldText}>
+                    {historyBusy ? "…" : "Marcar como já feita"}
+                  </Text>
+                </Pressable>
+              </View>
+            )}
           </Card>
 
           {data.catalogOnly ? (
@@ -475,6 +550,57 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     marginBottom: brand.space3,
     paddingHorizontal: 4,
+  },
+  historyCard: {
+    marginBottom: brand.space3,
+  },
+  historyRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  historyDoneText: {
+    fontSize: 13,
+    fontFamily: brand.fontBodySemi,
+    fontWeight: "600",
+    color: brand.success,
+  },
+  historyManualTitle: {
+    fontSize: 13,
+    fontFamily: brand.fontBodyBold,
+    fontWeight: "700",
+    color: brand.text,
+  },
+  historyMeta: {
+    fontSize: 11,
+    fontFamily: brand.fontBody,
+    color: brand.textMuted,
+    lineHeight: 16,
+  },
+  historyGoldBtn: {
+    backgroundColor: brand.gold,
+    borderRadius: brand.radiusMd,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
+  historyGoldText: {
+    fontSize: 12,
+    fontFamily: brand.fontBodyBold,
+    fontWeight: "700",
+    color: "#1a1408",
+  },
+  historyOutlineBtn: {
+    borderWidth: 1,
+    borderColor: brand.border,
+    borderRadius: brand.radiusMd,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
+  historyOutlineText: {
+    fontSize: 12,
+    fontFamily: brand.fontBodySemi,
+    fontWeight: "600",
+    color: brand.textSecondary,
   },
   ementaCard: {
     marginBottom: brand.space3,

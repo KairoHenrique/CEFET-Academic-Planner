@@ -1,6 +1,10 @@
 import { useMemo, useState } from "react";
 import { View } from "react-native";
-import type { AppCursoId, AuthCursoOption } from "@acme/api-contracts";
+import type {
+  AppCursoId,
+  AuthCursoOption,
+  AuthInstituicaoOption,
+} from "@acme/api-contracts";
 import { ApiClientError, registerAndPersist } from "../../auth/api";
 import { formatCpfInput, isValidCpf, normalizeCpf } from "../../auth/cpf";
 import { AuthField } from "./AuthField";
@@ -15,31 +19,32 @@ import {
   normalizeTelefone,
 } from "./auth-fields";
 import { CursoPicker } from "./CursoPicker";
-import {
-  LegalConsentField,
-} from "./LegalConsentField";
+import { LegalConsentField } from "./LegalConsentField";
 import { PasswordField } from "./PasswordField";
 import { RegisterAccountExistsNotice } from "./RegisterAccountExistsNotice";
 
 type Props = {
+  instituicao: AuthInstituicaoOption;
   cursos: readonly AuthCursoOption[];
+  cursoId: AppCursoId;
+  onCursoChange: (cursoId: AppCursoId) => void;
   apiConfigured: boolean;
   disabled?: boolean;
   onGoToLogin: () => void;
 };
 
 export function RegisterForm({
+  instituicao,
   cursos,
+  cursoId,
+  onCursoChange,
   apiConfigured,
   disabled,
   onGoToLogin,
 }: Props) {
-  const defaultCursoId = (cursos[0]?.id ?? "eng-computacao") as AppCursoId;
-
   const [email, setEmail] = useState("");
   const [telefone, setTelefone] = useState("");
   const [cpf, setCpf] = useState("");
-  const [cursoId, setCursoId] = useState<AppCursoId>(defaultCursoId);
   const [password, setPassword] = useState("");
   const [legalAccepted, setLegalAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -47,7 +52,6 @@ export function RegisterForm({
   const [accountExists, setAccountExists] = useState(false);
 
   const locked = busy || disabled || !apiConfigured;
-
   const cursoList = useMemo(() => cursos, [cursos]);
 
   async function onSubmit() {
@@ -71,7 +75,9 @@ export function RegisterForm({
       return;
     }
     if (password.trim().length < 4) {
-      setError("A senha do SIGAA deve ter ao menos 4 caracteres.");
+      setError(
+        `A senha do ${instituicao.portalLabel} deve ter ao menos 4 caracteres.`
+      );
       return;
     }
     if (!legalAccepted) {
@@ -91,6 +97,7 @@ export function RegisterForm({
         email: normalizedEmail,
         telefone: normalizedPhone,
         cpf: normalizedCpf,
+        instituicaoId: instituicao.id,
         cursoId,
         password,
         acceptedLegal: buildLegalConsentPayload(true),
@@ -145,11 +152,11 @@ export function RegisterForm({
       <CursoPicker
         cursos={cursoList}
         value={cursoId}
-        onChange={(id) => setCursoId(id as AppCursoId)}
+        onChange={(id) => onCursoChange(id as AppCursoId)}
         disabled={locked}
       />
       <PasswordField
-        label="Senha do SIGAA"
+        label={`Senha do ${instituicao.portalLabel}`}
         value={password}
         onChangeText={setPassword}
         placeholder="Senha do portal"
@@ -165,7 +172,10 @@ export function RegisterForm({
       />
 
       {accountExists ? (
-        <RegisterAccountExistsNotice onGoToLogin={onGoToLogin} />
+        <RegisterAccountExistsNotice
+          onGoToLogin={onGoToLogin}
+          portalLabel={instituicao.portalLabel}
+        />
       ) : (
         <>
           <AuthSubmitButton

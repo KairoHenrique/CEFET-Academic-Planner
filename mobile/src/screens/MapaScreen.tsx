@@ -1,7 +1,9 @@
-import { useCallback, useState } from "react";
-import { RefreshControl, StyleSheet, Text, View } from "react-native";
-import { useFocusEffect } from "@react-navigation/native";
+import { useCallback, useEffect, useState } from "react";
+import { Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { MapaDisciplineStatus, MapaResponse } from "@acme/api-contracts";
+import type { RootStackParamList } from "../navigation/types";
 import { ApiClientError } from "../auth/api";
 import { fetchMapaGrafo } from "../api/mutations";
 import { fetchMapa } from "../cache/fetchers";
@@ -34,6 +36,8 @@ type Tab = "grade" | "grafo";
 type GrafoData = Awaited<ReturnType<typeof fetchMapaGrafo>>;
 
 export function MapaScreen() {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [tab, setTab] = useState<Tab>("grade");
   const [data, setData] = useState<MapaResponse | null>(null);
   const [grafo, setGrafo] = useState<GrafoData | null>(null);
@@ -41,6 +45,16 @@ export function MapaScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [warningDismissed, setWarningDismissed] = useState(false);
+
+  const historicoMissing = Boolean(data && !data.historicoSynced);
+  useEffect(() => {
+    if (!historicoMissing || warningDismissed) return;
+    const timer = setTimeout(() => {
+      setWarningDismissed(true);
+    }, 5_000);
+    return () => clearTimeout(timer);
+  }, [historicoMissing, warningDismissed]);
 
   const load = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -111,10 +125,11 @@ export function MapaScreen() {
       <FadeInContent ready={Boolean(data)}>
       {data && tab === "grade" ? (
         <>
-          {!data.historicoSynced ? (
+          {historicoMissing && !warningDismissed ? (
             <View style={cardStyles.card}>
               <Text style={cardStyles.cardMeta}>
-                Histórico ainda não sincronizado — o mapa pode estar incompleto.
+                Histórico escolar ainda não sincronizou — disciplinas concluídas
+                podem aparecer trancadas.
               </Text>
             </View>
           ) : null}
@@ -164,8 +179,11 @@ export function MapaScreen() {
               <View key={`p-${period.period}`} style={styles.periodBlock}>
                 <Text style={styles.periodTitle}>{period.period}º período</Text>
                 {period.subjects.map((d, idx) => (
-                  <View
+                  <Pressable
                     key={`${d.code}-${idx}`}
+                    onPress={() =>
+                      navigation.navigate("DisciplinaDetail", { code: d.code })
+                    }
                     style={[
                       cardStyles.card,
                       styles.disciplineRow,
@@ -198,7 +216,7 @@ export function MapaScreen() {
                         {data.statusLabels[d.status] ?? d.status}
                       </Text>
                     </View>
-                  </View>
+                  </Pressable>
                 ))}
               </View>
             ))

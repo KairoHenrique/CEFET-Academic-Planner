@@ -236,7 +236,7 @@ export function CalendarScreen() {
           />
           {filter === "aula" && aulaCount === 0 ? (
             <Text style={styles.aulaHint}>
-              Aulas vêm da grade do SIGAA após sincronizar. Use o ícone de sync na
+              Aulas vêm da grade do portal após sincronizar. Use o ícone de sync na
               barra superior.
             </Text>
           ) : null}

@@ -1,14 +1,20 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { brand } from "../../theme/brand";
 
-type Props = { onGoToLogin: () => void };
+type Props = {
+  onGoToLogin: () => void;
+  portalLabel?: string;
+};
 
-export function RegisterAccountExistsNotice({ onGoToLogin }: Props) {
+export function RegisterAccountExistsNotice({
+  onGoToLogin,
+  portalLabel = "portal",
+}: Props) {
   return (
     <View style={styles.wrap} accessibilityRole="alert">
-      <Text style={styles.title}>Este CPF já possui conta</Text>
+      <Text style={styles.title}>Já existe conta neste curso</Text>
       <Text style={styles.body}>
-        Entre com sua senha do SIGAA na aba Entrar para acessar o ACME HUB.
+        Entre com sua senha do {portalLabel} na aba Entrar para acessar o ACME HUB.
       </Text>
       <Pressable style={styles.btn} onPress={onGoToLogin}>
         <Text style={styles.btnText}>Ir para login</Text>

@@ -16,10 +16,16 @@ type Props = {
   children: ReactNode;
   foot?: ReactNode;
   subtitle: string;
+  institutionLabel?: string;
 };
 
 /** Auth card com atmosfera desktop (gradientes + borda ouro + halo). */
-export function LoginCard({ children, foot, subtitle }: Props) {
+export function LoginCard({
+  children,
+  foot,
+  subtitle,
+  institutionLabel = "UFCIMG",
+}: Props) {
   const insets = useSafeAreaInsets();
   const enter = useRef(new Animated.Value(0)).current;
   const glow = useRef(new Animated.Value(0.35)).current;
@@ -115,7 +121,7 @@ export function LoginCard({ children, foot, subtitle }: Props) {
                     />
                   </View>
                   <View style={styles.brandText}>
-                    <Text style={styles.institution}>UFCIMG</Text>
+                    <Text style={styles.institution}>{institutionLabel}</Text>
                     <Text style={styles.title}>ACME HUB</Text>
                   </View>
                 </View>

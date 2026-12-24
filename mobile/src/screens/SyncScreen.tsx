@@ -5,6 +5,10 @@ import {
   Text,
   View,
 } from "react-native";
+import {
+  getInstituicaoMeta,
+  resolveInstituicaoIdForCurso,
+} from "../auth/institution-catalog";
 import { getSession } from "../auth/session";
 import { useMobileSync } from "../sync/useMobileSync";
 import { brand } from "../theme/brand";
@@ -18,6 +22,9 @@ import { Screen } from "../ui/Screen";
  */
 export function SyncScreen() {
   const session = getSession();
+  const inst = getInstituicaoMeta(
+    session?.instituicaoId ?? resolveInstituicaoIdForCurso(session?.cursoId)
+  );
   const sync = useMobileSync();
 
   useEffect(() => {
@@ -29,8 +36,12 @@ export function SyncScreen() {
 
   return (
     <Screen
-      title="Sync SIGAA"
-      subtitle="Mesma fila do botão Sync do site — R1-lite (notas + tarefas)"
+      title={`Sync ${inst.portalLabel}`}
+      subtitle={
+        inst.portalProvider === "lyceum"
+          ? `Sincronização direta com o Lyceum (${inst.campusLabel})`
+          : "Mesma fila do botão Sync do site — R1-lite (notas + tarefas)"
+      }
     >
       <View style={cardStyles.card}>
         <Text style={cardStyles.cardMeta}>
@@ -69,7 +80,8 @@ export function SyncScreen() {
           <>
             <Text style={styles.okTitle}>Sincronização concluída</Text>
             <Text style={styles.okBody}>
-              {sync.stepLabel || "Dados atualizados a partir do SIGAA."}
+              {sync.stepLabel ||
+                `Dados atualizados a partir do ${inst.portalLabel}.`}
             </Text>
             <Text style={styles.hint}>
               Dados da conta (tarefas, notas, faltas, calendário, grade) já estão
@@ -80,7 +92,7 @@ export function SyncScreen() {
           <>
             <Text style={styles.idleTitle}>Pronto para sincronizar</Text>
             <Text style={styles.hint}>
-              Toque em Sync SIGAA na barra superior — inicia automaticamente.
+              Toque em Sync {inst.portalLabel} na barra superior — inicia automaticamente.
             </Text>
           </>
         )}

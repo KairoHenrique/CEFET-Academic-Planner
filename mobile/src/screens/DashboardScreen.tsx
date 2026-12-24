@@ -7,6 +7,11 @@ import type {
   ScheduleApiResponse,
 } from "@acme/api-contracts";
 import { ApiClientError } from "../auth/api";
+import {
+  getInstituicaoMeta,
+  resolveInstituicaoIdForCurso,
+} from "../auth/institution-catalog";
+import { getSession } from "../auth/session";
 import { fetchDashboard, fetchSchedule } from "../cache/fetchers";
 import { IntegrationModule } from "../features/dashboard/IntegrationModule";
 import { RuSaldoChip } from "../features/dashboard/RuSaldoChip";
@@ -16,6 +21,7 @@ import { UpcomingTasksModule } from "../features/dashboard/UpcomingTasksModule";
 import type { RootStackParamList } from "../navigation/types";
 import { setAvatarFromNome } from "../perfil/avatar-store";
 import { startManualLiteSync } from "../sync/manual-lite-sync";
+import { useMobileSync } from "../sync/useMobileSync";
 import { useOnSyncComplete } from "../sync/useOnSyncComplete";
 import { brand } from "../theme/brand";
 import { ErrorBox } from "../ui/ErrorBox";
@@ -37,6 +43,11 @@ function greeting(): string {
 export function DashboardScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const sync = useMobileSync();
+  const session = getSession();
+  const inst = getInstituicaoMeta(
+    session?.instituicaoId ?? resolveInstituicaoIdForCurso(session?.cursoId)
+  );
   const [data, setData] = useState<DashboardResponse | null>(null);
   const [schedule, setSchedule] = useState<ScheduleApiResponse | null>(null);
   const [fromCache, setFromCache] = useState(false);
@@ -77,7 +88,7 @@ export function DashboardScreen() {
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 404) {
         setError(
-          "Nenhum dado sincronizado. Abra Sync (ícone na barra) e sincronize com o SIGAA."
+          `Nenhum dado sincronizado. Toque abaixo para sincronizar com o ${inst.portalLabel}.`
         );
       } else {
         setError(
@@ -128,7 +139,7 @@ export function DashboardScreen() {
       highlight={data ? data.aluno.nome : undefined}
       subtitle={
         data
-          ? `${data.aluno.curso} · UFCIMG Divinópolis`
+          ? `${data.aluno.curso} · ${data.instituicao?.campusLabel ?? inst.campusLabel}`
           : "Resumo acadêmico"
       }
       cacheHint={fromCache ? "Dados do cache offline" : null}
@@ -145,8 +156,8 @@ export function DashboardScreen() {
         ),
       }}
     >
-      {loading && !data ? <LoadingBlock /> : null}
-      {error && !data ? (
+      {(loading || sync.syncing) && !data ? <LoadingBlock /> : null}
+      {error && !data && !sync.syncing ? (
         <ErrorBox
           message={error}
           onRetry={() => {
@@ -162,9 +173,11 @@ export function DashboardScreen() {
       <FadeInContent ready={Boolean(data)}>
         {data ? (
           <>
-            <RuSaldoChip
-              refeicoesDisponiveis={data.ru?.refeicoesDisponiveis ?? null}
-            />
+            {data.instituicao?.hasRu === false || !inst.hasRu ? null : (
+              <RuSaldoChip
+                refeicoesDisponiveis={data.ru?.refeicoesDisponiveis ?? null}
+              />
+            )}
             <StatsModule stats={data.stats} />
             <UpcomingTasksModule
               tasks={data.tarefas}

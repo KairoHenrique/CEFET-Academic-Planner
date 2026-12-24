@@ -1,12 +1,19 @@
 import type {
   AccountAuthResponse,
   AppCursoId,
+  AppInstituicaoId,
   AuthSessionPayload,
   LoginAccountBody,
   RefreshAccountBody,
   RefreshAuthResponse,
   SubscriptionAccessView,
 } from "@acme/api-contracts";
+import {
+  resolveInstituicaoIdForCurso,
+  saveSelectedCursoId,
+  saveSelectedInstituicaoId,
+} from "./institution-catalog";
+import { clearAvatarInitials } from "../perfil/avatar-store";
 
 const SESSION_KEY = "acme-hub.auth.session";
 
@@ -16,6 +23,7 @@ export interface MobileAuthSession {
   userId: string;
   cpf: string;
   email: string;
+  instituicaoId: AppInstituicaoId;
   cursoId: AppCursoId;
   accessToken: string;
   refreshToken: string;
@@ -76,6 +84,9 @@ function toMobileSession(
     userId: auth.profile.userId,
     cpf: auth.profile.cpf,
     email: auth.profile.email,
+    instituicaoId:
+      auth.profile.instituicaoId ??
+      resolveInstituicaoIdForCurso(auth.profile.cursoId),
     cursoId: auth.profile.cursoId,
     accessToken: auth.session.accessToken,
     refreshToken: auth.session.refreshToken,
@@ -117,6 +128,7 @@ export async function setSession(session: MobileAuthSession): Promise<void> {
 export async function clearSession(): Promise<void> {
   memorySession = null;
   await writeStore(null);
+  await clearAvatarInitials().catch(() => undefined);
   try {
     const { clearSigaaPassword } = await import(
       "../device-sync/sigaa-password-store"
@@ -132,7 +144,10 @@ export async function persistFromAuthResponse(
   auth: AccountAuthResponse
 ): Promise<MobileAuthSession> {
   const session = toMobileSession(auth);
+  await clearAvatarInitials().catch(() => undefined);
   await setSession(session);
+  await saveSelectedInstituicaoId(session.instituicaoId).catch(() => undefined);
+  await saveSelectedCursoId(session.cursoId).catch(() => undefined);
   return session;
 }
 
@@ -191,6 +206,9 @@ export async function hydrateSession(): Promise<MobileAuthSession | null> {
         daysRemaining: 0,
         renewHref: "/planos",
       };
+    }
+    if (!parsed.instituicaoId) {
+      parsed.instituicaoId = resolveInstituicaoIdForCurso(parsed.cursoId);
     }
     memorySession = parsed;
     notify();

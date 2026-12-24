@@ -29,7 +29,7 @@ export function WeeklyScheduleGrid({ schedule, onOpenCalendar }: Props) {
 
       {!hasAny ? (
         <Text style={styles.emptyMsg}>
-          Sincronize com o SIGAA para ver seus horários oficiais.
+          Sincronize com o portal para ver seus horários oficiais.
         </Text>
       ) : (
         <View style={styles.table}>

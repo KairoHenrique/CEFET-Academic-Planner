@@ -1,18 +1,35 @@
 import { useState } from "react";
 import { View } from "react-native";
+import type {
+  AppCursoId,
+  AuthCursoOption,
+  AuthInstituicaoOption,
+} from "@acme/api-contracts";
 import { ApiClientError, loginAndPersist } from "../../auth/api";
 import { formatCpfInput, isValidCpf, normalizeCpf } from "../../auth/cpf";
 import { AuthField } from "./AuthField";
 import { AuthNotice } from "./AuthNotice";
 import { AuthSubmitButton } from "./AuthSubmitButton";
+import { CursoPicker } from "./CursoPicker";
 import { PasswordField } from "./PasswordField";
 
 type Props = {
   apiConfigured: boolean;
+  instituicao: AuthInstituicaoOption;
+  cursos: readonly AuthCursoOption[];
+  cursoId: AppCursoId;
+  onCursoChange: (cursoId: AppCursoId) => void;
   disabled?: boolean;
 };
 
-export function CloudLoginForm({ apiConfigured, disabled }: Props) {
+export function CloudLoginForm({
+  apiConfigured,
+  instituicao,
+  cursos,
+  cursoId,
+  onCursoChange,
+  disabled,
+}: Props) {
   const [cpf, setCpf] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -32,7 +49,12 @@ export function CloudLoginForm({ apiConfigured, disabled }: Props) {
 
     setBusy(true);
     try {
-      await loginAndPersist({ cpf: normalized, password });
+      await loginAndPersist({
+        cpf: normalized,
+        password,
+        instituicaoId: instituicao.id,
+        cursoId,
+      });
       setPassword("");
     } catch (err) {
       setError(
@@ -49,6 +71,13 @@ export function CloudLoginForm({ apiConfigured, disabled }: Props) {
 
   return (
     <View style={{ gap: 12 }}>
+      <CursoPicker
+        cursos={cursos}
+        value={cursoId}
+        onChange={(id) => onCursoChange(id as AppCursoId)}
+        disabled={locked}
+        showHint={false}
+      />
       <AuthField
         label="CPF"
         value={cpf}
@@ -63,9 +92,9 @@ export function CloudLoginForm({ apiConfigured, disabled }: Props) {
         label="Senha"
         value={password}
         onChangeText={setPassword}
-        placeholder="Senha do SIGAA"
+        placeholder={`Senha do ${instituicao.portalLabel}`}
         editable={!locked}
-        hint="Mesma senha usada no portal SIGAA."
+        hint={`Mesma senha usada no portal ${instituicao.portalLabel}.`}
       />
       <AuthSubmitButton
         variant="login"
