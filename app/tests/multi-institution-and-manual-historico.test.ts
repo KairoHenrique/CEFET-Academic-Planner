@@ -33,6 +33,10 @@ import {
   setManualHistoricoCompleted,
 } from "../src/lib/db/queries";
 import { buildMapa } from "../src/lib/mapa/build-mapa";
+import { loadPpcSeedData } from "../src/lib/db/ppc-seed-loader";
+import { getIntegrationTotalHours } from "../src/lib/integralizacao/ch-catalog";
+import { resolvePpcEmenta } from "../src/lib/disciplinas/resolve-ppc-ementa";
+import { isChGatedCapstone } from "../src/lib/mapa/period-ch-gates";
 
 describe("Multi-instituição — catálogo e regras acadêmicas", () => {
   it("lista UFCIMG e UEMG com metadados de portal e regras corretos", () => {
@@ -218,5 +222,91 @@ describe("Histórico manual — preservação no sync e desbloqueio no Mapa", ()
     assert.equal(summary.completed, true);
     assert.equal(summary.manual, false);
     assert.equal(summary.syncedCompleted, true);
+  });
+});
+
+describe("Fase 1B — PPC oficial UEMG Divinópolis (Eng. Computação · Div 16)", () => {
+  it("contém 64 obrigatórias (3.525h) + 18 optativas sem códigos duplicados ou pré-requisitos órfãos", () => {
+    const items = loadPpcSeedData("uemg-eng-computacao");
+    assert.equal(items.length, 82);
+
+    const obrigatorias = items.filter(
+      (item) => item.disciplina.tipo === "Obrigatória"
+    );
+    const optativas = items.filter(
+      (item) => item.disciplina.tipo === "Optativa"
+    );
+    assert.equal(obrigatorias.length, 64);
+    assert.equal(optativas.length, 18);
+
+    const somaObrigatorias = obrigatorias.reduce(
+      (sum, item) => sum + item.disciplina.carga_horaria,
+      0
+    );
+    assert.equal(somaObrigatorias, 3525);
+    assert.equal(getIntegrationTotalHours("uemg-eng-computacao"), 4395);
+
+    const codes = new Set<string>();
+    for (const item of items) {
+      assert.equal(
+        codes.has(item.disciplina.codigo),
+        false,
+        `Código duplicado: ${item.disciplina.codigo}`
+      );
+      codes.add(item.disciplina.codigo);
+
+      const ementa = item.disciplina.ementa.trim();
+      assert.ok(ementa.length > 20, `Ementa vazia/curta em ${item.disciplina.codigo}`);
+      assert.notEqual(ementa.toLowerCase(), "a definir");
+
+      const resolved = resolvePpcEmenta(
+        item.disciplina.codigo,
+        item.disciplina.nome,
+        item.disciplina.carga_horaria,
+        "uemg-eng-computacao",
+        item.disciplina.ementa
+      );
+      assert.ok(resolved.includes(ementa));
+      assert.ok(resolved.includes("UEMG Divinópolis"));
+    }
+
+    for (const item of items) {
+      for (const req of item.requisitos) {
+        assert.equal(
+          req.disciplina_id,
+          item.disciplina.codigo,
+          `disciplina_id inconsistente em ${item.disciplina.codigo}`
+        );
+        assert.ok(
+          codes.has(req.requisito_id),
+          `Pré-requisito órfão ${req.requisito_id} em ${item.disciplina.codigo}`
+        );
+      }
+    }
+  });
+
+  it("não aplica trava de 75% de CH aos estágios da UEMG, mantendo trava na UFCIMG", () => {
+    assert.equal(
+      isChGatedCapstone({
+        codigo: "095145-Div16",
+        nome: "Estágio Supervisionado I",
+        tipo: "Obrigatória",
+        carga_horaria: 90,
+        periodo: 7,
+        ementa: "",
+      }),
+      false
+    );
+    assert.equal(
+      isChGatedCapstone({
+        codigo: "ESTAGIO",
+        nome: "Estágio Supervisionado",
+        tipo: "Obrigatória",
+        carga_horaria: 120,
+        periodo: 9,
+        ementa: "",
+      }),
+      true
+    );
   });
 });

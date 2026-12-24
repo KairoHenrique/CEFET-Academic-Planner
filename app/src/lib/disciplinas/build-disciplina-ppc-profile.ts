@@ -40,7 +40,8 @@ export function buildDisciplinaPpcProfile(
     disciplina.codigo,
     disciplina.nome,
     ch,
-    cursoId
+    cursoId,
+    disciplina.ementa
   );
 
   const historico =

@@ -22,6 +22,8 @@ function normalizeCode(code: string): string {
  */
 export function isChGatedCapstone(disciplina: DisciplinaRow): boolean {
   const code = normalizeCode(disciplina.codigo);
+  // UEMG Divinópolis (PPC Apêndice A, Art. 5º–6º): Estágios I/II/III não exigem trava de 75% de CH obrigatória.
+  if (code.endsWith("-DIV16")) return false;
   if (CH_GATED_CAPSTONE_CODES.has(code)) return true;
 
   const name = disciplina.nome.toLowerCase();

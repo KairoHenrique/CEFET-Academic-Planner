@@ -183,7 +183,8 @@ export function buildSubjectFromSemestreCore(
           disciplina.codigo,
           disciplina.nome,
           ementaCargaHoraria,
-          resolveQueryCursoId()
+          resolveQueryCursoId(),
+          disciplina.ementa
         )
       : `Disciplina do curso. Conteúdo programático conforme PPC vigente da ${getInstituicaoForCurso(resolveQueryCursoId()).shortLabel}.`,
   };

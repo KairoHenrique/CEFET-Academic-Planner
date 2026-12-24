@@ -1,1 +1,979 @@
-[]
+[
+  {
+    "disciplina": {
+      "codigo": "094947-Div16",
+      "nome": "Algoritmos e Estrutura de Dados I",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 1,
+      "ementa": "Especificação da Linguagem de Programação: Tipos de Dados, Estruturas de Controle, Entrada e Saída; Representação de Algoritmos na Linguagem de Programação C; Estruturas de Dados Homogêneas; Strings; Structs; Funções e Procedimentos, Ponteiros; Alocação Dinâmica de Memória; Organização de Arquivos."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "094957-Div16",
+      "nome": "Cálculo I",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 1,
+      "ementa": "Números reais. Funções de uma variável real. Limite e continuidade de funções de uma variável real. Derivada de funções de uma variável real. Regras de Derivação. Aplicações da Derivada: Taxas de Variação; Teorema do Valor Médio (TVM); Máximos e Mínimos; Regra de L’Hospital e Esboço de Gráficos."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "094964-Div16",
+      "nome": "Geometria Analítica e Álgebra Linear",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 1,
+      "ementa": "Estudo das matrizes, determinantes e sistemas lineares. Estudo da circunferência, estudo das cônicas. Vetores: tratamento algébrico e geométrico (no plano e no espaço), produto escalar, produto vetorial, produto misto, combinação linear de vetores, dependência e independência linear, base e dimensão, a reta e o plano. Estudo do espaço vetorial real, subespaço."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "094968-Div16",
+      "nome": "Introdução à Engenharia da Computação e Ética Profissional",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 1,
+      "ementa": "Conceitos de Engenharia (Regulamentos, Ética Profissional); Evolução Tecnológica e Consequências Sociais; Ciência, Pesquisa, Engenharia, Projetos, Riscos e Humanidades; Relação com Clientes; Ciclo do Produto; Áreas de pesquisa e atuação da computação; Mercado de Trabalho."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "094973-Div16",
+      "nome": "Metodologia Científica",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 1,
+      "ementa": "Objetivos da universidade; As diferentes formas de conhecimento; O conhecimento científico; Métodos; Processo de produção do conhecimento científico; Tipos de trabalhos científicos; Preparação para a redação de trabalho científico e a leitura crítica de artigos científicos; Elaboração de um projeto de pesquisa científica."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "094976-Div16",
+      "nome": "Química",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 1,
+      "ementa": "Elementos Químicos e as Propriedades Periódicas; Ligações Químicas; Algumas Funções Orgânicas e Inorgânicas; Reações Químicas; Cálculo Estequiométrico de Reações Químicas; Corrosão e Proteção; Eletrodeposição; Combustíveis; Tintas e Vernizes; Lubrificantes."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "094979-Div16",
+      "nome": "Sociologia",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 1,
+      "ementa": "Conceitos básicos para o entendimento da vida social. O homem: um ser sociocultural e histórico. As relações entre o indivíduo e a sociedade: objeto da sociologia. A sociologia Clássica: o Positivismo sociológico, o pensamento marxista e o pensamento weberiano. Sociedade contemporânea e sustentabilidade ambiental: a instantaneidade da informação, a apologia ao consumo e ao prazer, a descartabilidade de objetos, valores e pessoas. Os desafios da sociedade contemporânea que considere a diversidade, as questões étnico-raciais, os direitos humanos e a igualdade social."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "094999-Div16",
+      "nome": "Filosofia",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 1,
+      "ementa": "Conceito e objetos da ética. A ética e outras ciências. Problemas morais e problemas éticos. A ética, a moral e outras formas do comportamento humano (religião, política, direito, ciência e contrato social). Responsabilidade moral, determinismo e liberdade. As avaliações morais e o relativismo ético."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "094981-Div16",
+      "nome": "Algoritmos e Estrutura de Dados II",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 2,
+      "ementa": "Tipos abstratos de dados (TAD); Ponteiros; Alocação dinâmica de memória; Introdução à análise de complexidade de algoritmos: notações O, Θ e Ω; Estruturas lineares: listas, representação por arrays e por encadeamento, pilhas e filas. Algoritmos de busca e ordenação em estruturas lineares. Encadeamento em listas e em tabelas. Árvores: formas de representação, recursão em árvores, árvores binárias, árvores binárias de busca, listas de prioridades, árvores balanceadas. Práticas de Laboratório."
+    },
+    "requisitos": [
+      { "disciplina_id": "094981-Div16", "requisito_id": "094947-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "094988-Div16",
+      "nome": "Cálculo II",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 2,
+      "ementa": "Integrais indefinidas, integrais definidas. O Teorema Fundamental do Cálculo. Métodos de integração. Áreas, volumes. Equações diferenciais lineares de primeira ordem aplicadas ao movimento retilíneo e outras aplicações."
+    },
+    "requisitos": [
+      { "disciplina_id": "094988-Div16", "requisito_id": "094957-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "094994-Div16",
+      "nome": "Desenho Técnico",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 2,
+      "ementa": "Introdução ao desenho: definições, materiais, desenho manual e CAD. Aspectos gerais do desenho técnico: normalização brasileira, escrita normalizada, tipos de linha, folhas de desenho, legendas, margens, molduras, escalas. Projeções ortogonais. Cortes e seções. Perspectivas. Cotas. Desenho assistido por computador aplicado a projetos de cabeamento estruturado e estruturas de robôs: criação e modificação de objetos, símbolos, blocos dinâmicos, preparação para plotagem."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "095002-Div16",
+      "nome": "Física I",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 2,
+      "ementa": "Conceito de Medição e Sistemas de Unidades. Movimento Retilíneo. Vetores. Movimento em duas e três dimensões. Força e movimento. Leis de Newton. Forças de atrito. Trabalho e energia cinética. Conservação de energia. Sistemas de partículas e colisões. Rotação. Rolamento. Torque e momento angular."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "095005-Div16",
+      "nome": "Inglês Instrumental",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 2,
+      "ementa": "Noções gramaticais. Leitura e compreensão de textos relacionados à informática."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "095010-Div16",
+      "nome": "Leitura e Produção de Textos",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 2,
+      "ementa": "Discussão sobre a leitura e a escrita, seguida de atividades para promover a desinibição em relação à língua escrita. Prática de leitura de textos variados, acompanhada da produção de textos. Prática da reescrita dos textos produzidos. Noções básicas de texto, textualidade, fatores de textualidade. Diferenças entre língua oral e língua escrita. A questão da escrita: condições de produção, relação autor/leitor, adequação linguagem/destinatário, a composição do texto e da reescrita."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "095014-Div16",
+      "nome": "Matemática Discreta",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 2,
+      "ementa": "Métodos de demonstração. Recursão e indução matemática. Teoria dos conjuntos, relações e funções. Relações de ordem e equivalência. Conjuntos enumeráveis. Noções de estruturas algébricas: grupos, anéis e corpos. Elementos de teoria dos números. Contagem."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "095019-Div16",
+      "nome": "Algoritmos e Estrutura de Dados III",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 3,
+      "ementa": "Árvores. Árvores binárias de busca. Árvores binárias balanceadas. Filas de prioridades. Árvores B. Árvores digitais. Estruturas auto ajustáveis. Noções de grafos. Busca em largura e profundidade. Árvore geradora mínima. Caminho mais curto. Práticas de Laboratório."
+    },
+    "requisitos": [
+      { "disciplina_id": "095019-Div16", "requisito_id": "094981-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095023-Div16",
+      "nome": "Cálculo III",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 3,
+      "ementa": "Funções de várias variáveis, gráficos, derivada direcional, gradiente, Teorema da Função Implícita, derivadas de ordem superior, máximos e mínimos e aplicações. Curvas planas e no espaço, vetor tangente. Integrais duplas e triplas. Áreas e Volumes. Integrais de linha e de superfície. Teorema de Gauss e Stokes."
+    },
+    "requisitos": [
+      { "disciplina_id": "095023-Div16", "requisito_id": "094988-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095035-Div16",
+      "nome": "Física II",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 3,
+      "ementa": "Equilíbrio e elasticidade. Fluidos. Oscilações e Ondas. Conceito de temperatura e calor. Torque. Leis de Newton para rotação. Leis e princípios da termodinâmica."
+    },
+    "requisitos": [
+      { "disciplina_id": "095035-Div16", "requisito_id": "095002-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095041-Div16",
+      "nome": "Fundamentos de Sistemas de Informação",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 3,
+      "ementa": "Sistemas: Definição, Classificação, Controle, Subsistemas, Interfaces. Sistemas de Informação: Definição, Tipos e Métodos de Análise de Sistemas de Informação. Paradigmas de Desenvolvimento de Software. Ciclo de Vida de Sistemas de Informação. O Papel do Analista de Sistemas no Contexto Empresarial. Os estágios do processo decisório. Sistemas de informação de suporte ao processo decisório tático e estratégico. Tecnologias de informação aplicadas a sistemas de informação de suporte ao processo decisório estratégico e tático."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "095046-Div16",
+      "nome": "Probabilidade e Estatística",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 3,
+      "ementa": "Probabilidade. Variáveis aleatórias discretas e contínuas unidimensionais e bidimensionais. Distribuições de probabilidades discretas (Poisson e binomial) e contínuas (normal e exponencial). Introdução aos processos estocásticos. Correlação e autocorrelação."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "947028-Div16",
+      "nome": "Sequências e Séries",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 3,
+      "ementa": "Sequências Numéricas. Séries Numéricas. Critérios de convergência e divergência para séries de termos positivos. Séries absolutamente convergentes. Os Testes da razão e da raiz. Séries de Potência. Representação de funções como séries de potências. Séries de Taylor e Fourier."
+    },
+    "requisitos": [
+      { "disciplina_id": "947028-Div16", "requisito_id": "094988-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095051-Div16",
+      "nome": "Sistemas Digitais I",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 3,
+      "ementa": "Sistemas de Numeração; Códigos; Álgebra de Boole; Portas Lógicas; Circuitos Combinatórios; Elementos de Memória; Circuitos Sequenciais."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "095052-Div16",
+      "nome": "Arquitetura de Computadores I",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 4,
+      "ementa": "Sistemas computacionais. Organização de computadores. Arquiteturas. Modos de endereçamento. Linguagens de máquina e de montagem. Sistemas baseados em microprocessadores. Arquiteturas, tipos e aplicações de microcontroladores. Práticas de laboratório."
+    },
+    "requisitos": [
+      { "disciplina_id": "095052-Div16", "requisito_id": "094947-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095055-Div16",
+      "nome": "Fundamentos de Mecânica dos Sólidos e Fluídos",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 4,
+      "ementa": "Fluidos: Lei de Newton para viscosidade, pressão absoluta, pressão atmosférica e pressão efetiva, taxa de transferência de calor e resistência térmica. Mecânica dos sólidos: tensão de tração, compressão e cisalhamento, propriedade mecânica dos materiais, torção, módulo de resistência à flexão. Aplicações."
+    },
+    "requisitos": [
+      { "disciplina_id": "095055-Div16", "requisito_id": "094964-Div16", "tipo": "pre" },
+      { "disciplina_id": "095055-Div16", "requisito_id": "095035-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095056-Div16",
+      "nome": "Física III",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 4,
+      "ementa": "Lei de Coulomb. Lei de Gauss. Potencial elétrico. Resistores e capacitores. Corrente elétrica. Circuitos. Campo magnético. Lei de Ampère. Lei de Faraday. Lei de Lenz. Equações de Maxwell. Magnetismo em meios materiais."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "947565-Div16",
+      "nome": "Equações Diferenciais",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 4,
+      "ementa": "Equações diferenciais de primeira e segunda ordem. Transformada de Laplace. Aplicação de equação diferencial em: cinemática, dinâmica, vibrações mecânicas, biologia e economia."
+    },
+    "requisitos": [
+      { "disciplina_id": "947565-Div16", "requisito_id": "095023-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095060-Div16",
+      "nome": "Métodos Numéricos Computacionais",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 4,
+      "ementa": "Representação numérica. Estudo de curvas. Representação polinomial: métodos de interpolação, aproximação por Splines. Resolução de sistemas lineares. Autovetores. Resolução de equações não lineares. Resolução de sistemas não lineares. Técnicas de integração e diferenciação numéricas. Resolução de equações diferenciais ordinárias: métodos de Euler, Runge-Kutta, preditor/corretor. Resolução de equações diferenciais parciais. Aplicações numéricas em uma linguagem de programação."
+    },
+    "requisitos": [
+      { "disciplina_id": "095060-Div16", "requisito_id": "094947-Div16", "tipo": "pre" },
+      { "disciplina_id": "095060-Div16", "requisito_id": "094964-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095064-Div16",
+      "nome": "Programação Orientada a Objetos I",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 4,
+      "ementa": "Conceitos de uma linguagem de programação orientada a objetos em profundidade: Classes, Objetos, Abstração, Coesão e Acoplamento, Encapsulamento, Herança simples e múltipla, Polimorfismo de inclusão e paramétrico e objetos polimórficos."
+    },
+    "requisitos": [
+      { "disciplina_id": "095064-Div16", "requisito_id": "094947-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095068-Div16",
+      "nome": "Sistemas Digitais II",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 4,
+      "ementa": "Conceitos introdutórios de sistemas analógicos e digitais. Aritmética digital. Contadores e registradores. Famílias lógicas e circuitos integrados. Dispositivos de memória. Dispositivos de Lógica programável. Máquinas de estados finitos. Modelagem PC-PO. Especificação do comportamento. Prototipação de Sistemas Digitais. Introdução à abstração e linguagens de descrição de hardware. Práticas em laboratório."
+    },
+    "requisitos": [
+      { "disciplina_id": "095068-Div16", "requisito_id": "095051-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095072-Div16",
+      "nome": "Arquitetura de Computadores II",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 5,
+      "ementa": "Diagramas funcional e físico de computadores. Hardware. Processos. Software. Inter-relação entre hardware e software. Arquiteturas paralelas e não-convencionais. Avaliação de desempenho. Conceitos básicos de sistemas embarcados. Aplicações para interfaceamento sobre sistemas operacionais em modo protegido. Práticas de Laboratório."
+    },
+    "requisitos": [
+      { "disciplina_id": "095072-Div16", "requisito_id": "095052-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095077-Div16",
+      "nome": "Banco de Dados",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 5,
+      "ementa": "Banco de Dados - Conceitos Básicos: Arquitetura de um Sistema de Banco de Dados. Modelos de Dados. Usuário de Banco de Dados. Modelagem de Dados. Projeto de banco de dados: conceitual, lógico e físico. Modelo conceitual de entidades e relacionamentos. Modelo de dados relacional. Dependências funcionais e normalização de relações. Linguagens de Definição e Manipulação de Dados. Banco de Dados Relacional: Dependência Funcional, Chaves, Normalização, Visões, Integração de Visões. Transações."
+    },
+    "requisitos": [
+      { "disciplina_id": "095077-Div16", "requisito_id": "095064-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095081-Div16",
+      "nome": "Circuitos Elétrico-Eletrônicos I",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 5,
+      "ementa": "Variáveis de circuitos. Elementos de circuitos. Circuitos resistivos simples. Técnicas de análise de circuitos: método das tensões de nó, método das correntes de malha, transformações de fonte, equivalentes de Thévenin e Norton, superposição. Indutância e capacitância. Análise em regime permanente senoidal. Cálculos de potência em regime permanente senoidal. Práticas de Laboratório."
+    },
+    "requisitos": [
+      { "disciplina_id": "095081-Div16", "requisito_id": "095056-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095088-Div16",
+      "nome": "Programação Orientada a Objetos II",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 5,
+      "ementa": "Programação Orientada a Objetos; Exceções; Componentes Swing e Gerenciadores de Layout; Padrão MVC, Conexão com Banco de Dados, Padrões de Projeto GoF e GRASP."
+    },
+    "requisitos": [
+      { "disciplina_id": "095088-Div16", "requisito_id": "095064-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095092-Div16",
+      "nome": "Sistemas Operacionais",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 5,
+      "ementa": "Sistemas Operacionais: conceitos básicos, histórico e estrutura; Processos Sequenciais; Processos Concorrentes; Gerenciamento de Processos; Gerenciamento de Memória; Gerenciamento de Dispositivos de E/S; Sistema de Arquivos; Análise de Sistemas Operacionais."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "946591-Div16",
+      "nome": "Pesquisa Operacional",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 5,
+      "ementa": "Introdução à Pesquisa Operacional. Modelagem de problemas e classificação de modelos matemáticos. Programação Linear. Método Simplex. Dualidade. Análise de sensibilidade. Interpretação econômica. Modelos de transporte e alocação. Uso de pacotes computacionais."
+    },
+    "requisitos": [
+      { "disciplina_id": "946591-Div16", "requisito_id": "094947-Div16", "tipo": "pre" },
+      { "disciplina_id": "946591-Div16", "requisito_id": "094964-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095100-Div16",
+      "nome": "Análise de Sinais e Sistemas",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 6,
+      "ementa": "Sinais contínuos e discretos no tempo. Sistemas lineares e invariantes no tempo. Análise no domínio do tempo de sistemas em tempo contínuo. Análise no domínio do tempo de sistemas em tempo discreto. Análise de sistemas em tempo contínuo usando a Transformada de Laplace. Análise de sistemas em tempo discreto usando a Transformada Z. Análise de Fourier de sinais contínuos e discretos no tempo. Filtragem através de sistemas lineares e invariantes no tempo. Amostragem de sinais. Aplicações."
+    },
+    "requisitos": [
+      { "disciplina_id": "095100-Div16", "requisito_id": "947028-Div16", "tipo": "pre" },
+      { "disciplina_id": "095100-Div16", "requisito_id": "947565-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095103-Div16",
+      "nome": "Circuitos Elétrico-Eletrônicos II",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 6,
+      "ementa": "Semicondutores. Diodos: retificadores, reguladores e aplicações especiais. Transistores Bipolares de Junção e Efeito de Campo: características, circuitos de polarização, modelagem e análise para pequenos sinais, amplificadores de potência. Amplificadores operacionais: características, circuitos inversores e não inversores, realimentação negativa, circuitos lineares, filtros ativos, circuitos não lineares. AMP-OPs aplicados ao controle: ganho, derivador e integrador. Multivibradores e Osciladores. Práticas de laboratório."
+    },
+    "requisitos": [
+      { "disciplina_id": "095103-Div16", "requisito_id": "095081-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095109-Div16",
+      "nome": "Engenharia de Software I",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 6,
+      "ementa": "Introdução à Engenharia de Software: a crise do software, o ciclo de vida do software. Fases de desenvolvimento de software, Processos de Desenvolvimento de Software, UML - Linguagem de Modelagem Unificada."
+    },
+    "requisitos": [
+      { "disciplina_id": "095109-Div16", "requisito_id": "095064-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "947568-Div16",
+      "nome": "Organização e Recuperação da Informação",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 6,
+      "ementa": "Modelagem de Recuperação da Informação. Operações com Texto. Funcionamento de Sistemas de Coleta. Indexação e Recuperação. Caracterização da Web. Geração de Funções para Ordenação de Resultados. Recuperação Inteligente da Informação na Web. Bibliotecas Digitais. Web Semântica e Ontologias. Estratégias de Recuperação em Redes Sociais. Avaliação de Resultados."
+    },
+    "requisitos": [
+      { "disciplina_id": "947568-Div16", "requisito_id": "095064-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095119-Div16",
+      "nome": "Redes de Computadores",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 6,
+      "ementa": "Características Gerais e Aplicações; Estruturas, Topologias e Meios de Transmissão; Protocolos de Comunicação; Detalhamento dos Níveis do Modelo OSI da ISO; Análise de Algumas Redes do Ponto de Vista do Modelo OSI; Sistemas Operacionais para Redes; Desempenho, Custos e Segurança em Redes de Computadores; Interligação de redes. Protocolos; Projeto de Redes."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "947569-Div16",
+      "nome": "Sistemas Distribuídos",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 6,
+      "ementa": "Motivações, Objetivos e Caracterização de Sistemas Distribuídos: Distribuição dos Dados e Controle, Classificação, Definição. A Arquitetura de Sistema Distribuído: Processos Paralelos, Estruturação Modular e Abstrações; O Modelo de Camadas e Interfaces. Interconexão Física: Topologia, Meios de Transmissão. Aspectos de Projeto e Implementação: Compartilhamento de Recursos, Nomeação e Endereçamento, Comunicação e Sincronização entre Processos, Proteção, Recuperação de Erros, Tolerância a Falhas. Protocolos e Serviços. Especificação e Validação de Protocolos."
+    },
+    "requisitos": [
+      { "disciplina_id": "947569-Div16", "requisito_id": "095088-Div16", "tipo": "pre" },
+      { "disciplina_id": "947569-Div16", "requisito_id": "095092-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095123-Div16",
+      "nome": "Compiladores I",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 7,
+      "ementa": "Linguagens Regulares; Autômatos Finitos; Linguagens Livres de Contexto; Autômatos com Pilha; Máquinas de Turing. O Problema da Parada da Máquina de Turing; Hierarquia das Classes de Linguagem."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "946592-Div16",
+      "nome": "Sistemas de Automação",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 7,
+      "ementa": "Pirâmide da Automação. Sensores e atuadores: digitais e analógicos; características de desempenho dinâmico e estático; linearização, calibração e compensação; interface e comunicação. Sensores e atuadores aplicados a sistemas: pressão, vazão, temperatura, nível, proximidade, velocidade angular. Controladores lógicos programáveis: arquitetura e princípio de funcionamento; introdução às linguagens textuais (ST, IL); linguagens gráficas (ladder, FBD, SFC); instruções de temporização, contagem, matemáticas, manipulação de dados, sequenciadores, entradas e saídas analógicas e digitais, PWM. Modos de controle: PLC aplicado a sistemas de controle PID em malha fechada. Introdução a redes industriais e SCADA. Projetos de sistemas de automação."
+    },
+    "requisitos": [
+      { "disciplina_id": "946592-Div16", "requisito_id": "095103-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095129-Div16",
+      "nome": "Engenharia de Software II",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 7,
+      "ementa": "Processos avançados de desenvolvimento de software. Análise, projeto e manutenção. Engenharia de sistemas, de requisitos e reversa. Reengenharia. Gerência de configuração e da qualidade. Métricas. Teste de Software. Metodologias Ágeis."
+    },
+    "requisitos": [
+      { "disciplina_id": "095129-Div16", "requisito_id": "095109-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095134-Div16",
+      "nome": "Modelagem e Simulação",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 7,
+      "ementa": "Caracterização de sistemas dinâmicos lineares. Modelagem matemática de processos dinâmicos em tempo contínuo e discreto. Representação de modelos através de: Função de transferência; Diagrama de blocos; Equações em espaço de estado. Solução analítica de sistemas dinâmicos lineares. Modelagem analítica de sistemas eletromecânicos: massa mola, térmicos, nível, circuitos RLC e AMP-OPs aplicados ao controle analógico. Estudo de modelos através de simuladores. Obtenção de modelos de sistemas físicos através de resposta temporal. Uso de pacotes e ferramentas de modelagem e análise de sistemas lineares. Simulação e validação de modelos."
+    },
+    "requisitos": [
+      { "disciplina_id": "095134-Div16", "requisito_id": "095100-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095142-Div16",
+      "nome": "Sistemas Inteligentes I",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 7,
+      "ementa": "Visão Geral de Inteligência Artificial; Linguagens de Programação para Inteligência Artificial; Representação do Conhecimento; Sistemas de Produção; Estratégias de Busca; Sistemas de Dedução Baseados em Lógica; Tópicos Avançados em Inteligência Artificial; Aplicações."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "095145-Div16",
+      "nome": "Estágio Supervisionado I",
+      "tipo": "Obrigatória",
+      "carga_horaria": 90,
+      "periodo": 7,
+      "ementa": "Estágio curricular obrigatório supervisionado (90h, sendo 15h em seminários orientados em sala de aula e 75h em atividades práticas), desenvolvido em uma das áreas de Engenharia de Computação: circuitos/automação, sistemas computacionais/redes ou desenvolvimento e teste de software."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "947573-Div16",
+      "nome": "Interface Homem-Máquina",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 8,
+      "ementa": "Fatores humanos em softwares interativos: teoria, princípios e regras básicas. Estudo de processos para o desenvolvimento de interfaces homem-máquina. Técnicas para especificação e projeto de interfaces Web. Formas de interação. Metáforas de interface. Design Universal e Acessibilidade. Avaliação e crítica dos princípios de interface homem-máquina (IHC) em sistemas para internet já existentes, quanto a usabilidade, acessibilidade e comunicabilidade. UX Design."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "095157-Div16",
+      "nome": "Compiladores II",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 8,
+      "ementa": "Conceitos de compiladores. Linguagens, tradutores, compiladores e interpretadores. A estrutura de um compilador: análise léxica, análise sintática, representação intermediária, análise semântica, geração e otimização de código."
+    },
+    "requisitos": [
+      { "disciplina_id": "095157-Div16", "requisito_id": "095123-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "UEMG-CSERVO",
+      "nome": "Controle e Servomecanismo",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 8,
+      "ementa": "Propriedades e conceitos básicos do controle de sistemas dinâmicos em malha fechada. Função de transferência. Diagramas de blocos. Análise de respostas temporais de sistemas lineares invariantes no tempo. Representação de estado de sistemas contínuos e discretos no tempo. Desempenho de sistemas realimentados. Estabilidade de sistemas realimentados. Resposta em frequência de sistemas contínuos e discretos no tempo. Métodos: lugar das raízes, resposta em frequência. Estabilidade no domínio da frequência. Projeto de sistemas realimentados. Introdução ao projeto de sistemas realimentados usando espaço de estados."
+    },
+    "requisitos": [
+      { "disciplina_id": "UEMG-CSERVO", "requisito_id": "095134-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "947560-Div16",
+      "nome": "Desenvolvimento Web",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 8,
+      "ementa": "Estrutura da Web; Conceitos fundamentais da linguagem HTML; Métodos específicos de processamento e folhas de estilo CSS; Desenvolvimento Front-End utilizando JavaScript; Desenvolvimento Back-End utilizando PHP; Introdução a frameworks para desenvolvimento Web. Ambiente e Servidores Web. Novas Tecnologias Web."
+    },
+    "requisitos": [
+      { "disciplina_id": "947560-Div16", "requisito_id": "094947-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095165-Div16",
+      "nome": "Sistemas Inteligentes II",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 8,
+      "ementa": "Introdução a sistemas inteligentes. Sistemas Baseados em Conhecimento. Aprendizado Clássico, supervisionado e não supervisionado. Redes neurais: modelos supervisionados e não supervisionados; Técnicas para clusterização de dados: K-médias, rede de Kohonen, modelo GNG. Lógica e Conjuntos Nebulosos, Sistema nebuloso, Inferência Fuzzy: Regra Modus Ponens Generalizada, Sistema de Regras Fuzzy; Classificador Bayesiano: Probabilidades, Algoritmos Genéticos. Teorema de Bayes, Introdução a Redes Bayesianas, Aprendizado por Reforço: Método TD, Q-Learning; HMM."
+    },
+    "requisitos": [
+      { "disciplina_id": "095165-Div16", "requisito_id": "095142-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095168-Div16",
+      "nome": "Estágio Supervisionado II",
+      "tipo": "Obrigatória",
+      "carga_horaria": 90,
+      "periodo": 8,
+      "ementa": "Estágio curricular obrigatório supervisionado (90h, sendo 15h em seminários orientados em sala de aula e 75h em atividades práticas), desenvolvido em uma das áreas de Engenharia de Computação: circuitos/automação, sistemas computacionais/redes ou desenvolvimento e teste de software."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "095172-Div16",
+      "nome": "Robótica",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 9,
+      "ementa": "Descrição de aplicações de robôs. Células de produção robotizadas. Configurações de manipuladores. Controle de movimento e trajetória. Implementação de modelamentos de cinemática e dinâmica. Programação de manipuladores. Implementação de controle de posicionamento e trajetória. Simuladores."
+    },
+    "requisitos": [
+      { "disciplina_id": "095172-Div16", "requisito_id": "095055-Div16", "tipo": "pre" },
+      { "disciplina_id": "095172-Div16", "requisito_id": "095103-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095170-Div16",
+      "nome": "Metodologia Científica para Computação",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 9,
+      "ementa": "Metodologias de escrita científica focando em trabalhos para a área de Computação. Tratamento de dados experimentais: medição, sumarização estatística, apresentação e interpretação de dados experimentais. Carga de trabalho (workloads): caracterização e análise. Métricas apropriadas para as questões buscadas pela pesquisa em ciência da computação experimental. Projeto experimental: como projetar testes de sistemas que são significativos."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "946595-Div16",
+      "nome": "Computação Gráfica",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 9,
+      "ementa": "Arquitetura de interfaces gráficas. Representação e construção de objetos gráficos. Transformações geométricas. Síntese de imagens. Técnicas de iluminação e sombreamento. Fundamentos de animação. Ferramentas de aplicação gráfica."
+    },
+    "requisitos": [
+      { "disciplina_id": "946595-Div16", "requisito_id": "094947-Div16", "tipo": "pre" },
+      { "disciplina_id": "946595-Div16", "requisito_id": "094964-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "946596-Div16",
+      "nome": "Programação para Dispositivos Móveis",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 9,
+      "ementa": "Visão geral da Arquitetura de software Android; O ambiente de desenvolvimento; O arquivo Manifesto; Interface do usuário, Views, Widgets, Layouts, Notificações; Principais conceitos: Activities, Services, Intents, Intent Filters, Content Providers, Broadcast Receivers; Persistência de Dados."
+    },
+    "requisitos": [
+      { "disciplina_id": "946596-Div16", "requisito_id": "947560-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "095174-Div16",
+      "nome": "Trabalho de Conclusão de Curso I",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 9,
+      "ementa": "O TCC I (Trabalho de Conclusão de Curso I) se constitui de uma atividade acadêmica de sistematização do conhecimento sobre um objeto de estudo relacionado à profissão ou ao curso, desenvolvida mediante supervisão, orientação e avaliação docente, cuja exigência é um requisito essencial e obrigatório para a obtenção do diploma."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "095175-Div16",
+      "nome": "Estágio Supervisionado III",
+      "tipo": "Obrigatória",
+      "carga_horaria": 90,
+      "periodo": 9,
+      "ementa": "Estágio curricular obrigatório supervisionado (90h, sendo 15h em seminários orientados em sala de aula e 75h em atividades práticas), desenvolvido em uma das áreas de Engenharia de Computação: circuitos/automação, sistemas computacionais/redes ou desenvolvimento e teste de software."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "095176-Div16",
+      "nome": "Administração e Empreendedorismo",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 10,
+      "ementa": "A organização de uma empresa: estrutura e operações. Marketing. Gestão de pessoas e empregabilidade. Desenvolvimento da capacidade empreendedora. Inovação e criatividade. Técnicas de criação de novos negócios."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "947562-Div16",
+      "nome": "Microcontroladores, Microprocessadores e Aplicações",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 10,
+      "ementa": "Arquitetura de microcontroladores e microprocessadores comerciais. Programação de microcontroladores: tipos e formatos de instruções, modos de endereçamento, linguagens Assembly e C. Dispositivos periféricos. Interrupção. Acesso direto à memória. Ferramentas para análise, desenvolvimento e depuração. Utilização de softwares para simulação de dispositivos microcontroladores e microprocessadores. Projetos de aplicações com microprocessadores e microcontroladores. Práticas em laboratório dos temas e tópicos abordados na disciplina."
+    },
+    "requisitos": [
+      { "disciplina_id": "947562-Div16", "requisito_id": "946592-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "947561-Div16",
+      "nome": "Ambiente e Ciências dos Materiais",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 10,
+      "ementa": "Ecologia; Efeitos da Tecnologia Industrial sobre o Equilíbrio Ecológico; Deterioração de Materiais; Rejeitos como Fonte de Materiais e de Energia; Processos de Reciclagem de Materiais; Preservação de Recursos Naturais; Análises de Água."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "947564-Div16",
+      "nome": "Sistemas Inteligentes III",
+      "tipo": "Obrigatória",
+      "carga_horaria": 60,
+      "periodo": 10,
+      "ementa": "Considerações iniciais da área de Inteligência computacional. Inteligência computacional simbólica. Inteligência computacional conexionista. Inteligência computacional evolucionária. Inteligência computacional probabilística. Redes neurais artificiais. Modelo do Neurônio, Topologias de redes neurais artificiais. Sistemas Fuzzy: conjuntos nebulosos. Conjunto de regras Fuzzy. Algoritmos genéticos. Redes Bayesianas. Aplicações da inteligência computacional."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "095181-Div16",
+      "nome": "Trabalho de Conclusão de Curso II",
+      "tipo": "Obrigatória",
+      "carga_horaria": 45,
+      "periodo": 10,
+      "ementa": "O TCC II (Trabalho de Conclusão de Curso II) se constitui de uma atividade acadêmica de sistematização do conhecimento sobre um objeto de estudo relacionado à profissão ou ao curso, desenvolvida mediante supervisão, orientação e avaliação docente, cuja exigência é um requisito essencial e obrigatório para a obtenção do diploma."
+    },
+    "requisitos": [
+      { "disciplina_id": "095181-Div16", "requisito_id": "095174-Div16", "tipo": "pre" }
+    ]
+  },
+  {
+    "disciplina": {
+      "codigo": "UEMG-OPT-01",
+      "nome": "Administração de Banco de Dados",
+      "tipo": "Optativa",
+      "carga_horaria": 45,
+      "periodo": 0,
+      "ementa": "Sistemas gerenciadores de banco de dados (SGBD): arquitetura, segurança, integridade, concorrência, recuperação após falha, gerenciamento de transações. Paradigmas de projeto de bancos de dados: cliente/servidor, distribuídos, orientados a objetos, móveis e data warehouse."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "UEMG-OPT-02",
+      "nome": "Compatibilidade e Interferência Eletromagnética",
+      "tipo": "Optativa",
+      "carga_horaria": 45,
+      "periodo": 0,
+      "ementa": "Introdução e conceitos básicos. Princípios eletromagnéticos básicos. Emissão conduzida e irradiada. Susceptibilidade conduzida e irradiada. Interferência eletromagnética. Tensões induzidas por descargas atmosféricas. Técnicas de medição e de modelagem EMC. Controle de interferência eletromagnética. Controle de descargas eletrostáticas. Blindagem."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "UEMG-OPT-03",
+      "nome": "Data Warehouse",
+      "tipo": "Optativa",
+      "carga_horaria": 45,
+      "periodo": 0,
+      "ementa": "Conceitos básicos e etapas do projeto de um data warehouse: levantamento, modelagem, extração/transformação/carga e uso de ferramentas OLAP."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "UEMG-OPT-04",
+      "nome": "Gerência de Projetos de Software",
+      "tipo": "Optativa",
+      "carga_horaria": 45,
+      "periodo": 0,
+      "ementa": "Conceitos e objetivos da gerência de projetos. Ciclo de vida do projeto. Metodologias e técnicas para administração, gerência e desenvolvimento de projetos. A gerência de projetos na visão do PMI - O PMBoK. Ferramentas de apoio à atividade de gerência de projetos. Abordagens de Gerenciamento de: Riscos, Comunicação e Qualidade. Estudos de Caso."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "UEMG-OPT-05",
+      "nome": "Gerenciamento de Redes de Computadores",
+      "tipo": "Optativa",
+      "carga_horaria": 45,
+      "periodo": 0,
+      "ementa": "Introdução aos Conceitos de Gerenciamento de Rede. Histórico e áreas do gerenciamento; Arquitetura de um sistema de gerenciamento de redes; Detecção, diagnóstico e resolução de problemas; Tecnologias e suporte à gerência de redes; Protocolos de Gerência de Redes. Estudos de Caso."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "UEMG-OPT-06",
+      "nome": "Gestão da Qualidade de Software",
+      "tipo": "Optativa",
+      "carga_horaria": 45,
+      "periodo": 0,
+      "ementa": "O histórico e o conceito de qualidade de software. Garantia da Qualidade de software. Métricas de qualidade de software. Normas de qualidade de software. Técnicas de garantia da qualidade de software. Avaliação de qualidade de produto de software. Estudos de caso."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "UEMG-OPT-07",
+      "nome": "Libras",
+      "tipo": "Optativa",
+      "carga_horaria": 45,
+      "periodo": 0,
+      "ementa": "Língua Brasileira de Sinais: LIBRAS - Surdez Abordagem Geral: Linguagem, Surdez e Educação. Histórico e Legislação. A pessoa surda nas relações político, sociais e educacionais. Atendimento da pessoa surda e a sua inclusão na escola comum. Papel linguístico das associações e escolas para surdos. A função do intérprete e do instrutor de LIBRAS na escolarização/inclusão do surdo. Introdução à gramática de LIBRAS."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "UEMG-OPT-08",
+      "nome": "Mineração de Dados",
+      "tipo": "Optativa",
+      "carga_horaria": 45,
+      "periodo": 0,
+      "ementa": "Introdução e aplicações de mineração de dados; Processo de descoberta de conhecimento em bases de dados; Pré-processamento de dados; Técnicas de mineração de dados para as tarefas de extração de regras de associação e padrões de sequência, agrupamento (clustering), classificação e regressão; Uso de ferramentas de mineração de dados."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "UEMG-OPT-09",
+      "nome": "Otimização Computacional",
+      "tipo": "Optativa",
+      "carga_horaria": 45,
+      "periodo": 0,
+      "ementa": "Programação Linear Inteira. Relaxação Linear e Lagrangeana. Método do Gradiente e de Newton. Condições de Otimalidade Karush-Kuhn-Tucker. Método da Penalidade e da Barreira. Branch-and-Bound. Método de Benders e Método de Dantzig."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "UEMG-OPT-10",
+      "nome": "Paradigmas de Programação",
+      "tipo": "Optativa",
+      "carga_horaria": 45,
+      "periodo": 0,
+      "ementa": "Introdução às Linguagens de Programação. Aspectos históricos das principais linguagens de programação. Caracterização e classificações dos paradigmas. Problemas tratáveis pelos paradigmas. Definição e caracterização dos paradigmas declarativos e imperativos. Prática de programação com os principais paradigmas apresentados."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "UEMG-OPT-11",
+      "nome": "Projeto e Análise de Algoritmos",
+      "tipo": "Optativa",
+      "carga_horaria": 45,
+      "periodo": 0,
+      "ementa": "Complexidade de algoritmos; recursividade; tentativa e erro; divisão e conquista; programação dinâmica; algoritmos gulosos; heurísticas e algoritmos aproximados."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "UEMG-OPT-12",
+      "nome": "Redes de Alta Velocidade",
+      "tipo": "Optativa",
+      "carga_horaria": 45,
+      "periodo": 0,
+      "ementa": "Novas tecnologias de comunicação em redes de alta velocidade. Integração de serviços em ambiente TCP/IP. LANs de alta velocidade (Gigabit Ethernet, Fast Ethernet, entre outras). Requisitos de QoS em aplicações multimídias interativas. Mecanismos de controle de congestionamento e tráfego. Classificação das aplicações interativas e diferentes níveis de qualidade de serviço (QoS)."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "UEMG-OPT-13",
+      "nome": "Redes Neurais Artificiais",
+      "tipo": "Optativa",
+      "carga_horaria": 45,
+      "periodo": 0,
+      "ementa": "Modelo MCP. Modelos sem peso. Memória de matriz de correlação. Perceptrons. Back propagation. Redes de Hopfield. Máquina de Boltzmann. Modelos recorrentes. Identificação, supervisão e controle de processos utilizando redes neurais artificiais."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "UEMG-OPT-14",
+      "nome": "Sistemas de Tempo Real",
+      "tipo": "Optativa",
+      "carga_horaria": 45,
+      "periodo": 0,
+      "ementa": "Conceitos básicos dos Sistemas de Tempo Real (STR); tipos e aplicações de STR; caracterização dos STR: STR críticos e STR distribuídos; especificação de STR; aspectos da modelagem estrutural de STR; interação software-hardware; técnicas de alocação e escalonamento; modelagem comportamental de STR: diagramas de estado; padrões de projeto e frameworks para o desenvolvimento de STR; análise de confiabilidade e tolerância a falhas; análise de segurança; métodos, técnicas e ferramentas para o desenvolvimento de sistemas de software de tempo real."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "UEMG-OPT-15",
+      "nome": "Sistemas Embarcados",
+      "tipo": "Optativa",
+      "carga_horaria": 45,
+      "periodo": 0,
+      "ementa": "Conceitos gerais de computação embarcada. Programação de sistemas embarcados utilizando linguagem C; Tipos de dados e operações com bits. Diretivas de compilação e pré-compilação. Interrupções. Organização e arquitetura de programas para sistemas embarcados. Limitações de sistemas embarcados. Drivers."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "UEMG-OPT-16",
+      "nome": "Técnicas Metaheurísticas para Otimização",
+      "tipo": "Optativa",
+      "carga_horaria": 45,
+      "periodo": 0,
+      "ementa": "Algoritmos gulosos. Busca local. Busca em grandes vizinhanças. Simulated Annealing. Busca tabu. Algoritmos evolucionários. Colônia de formigas. GRASP. Aplicação e uso de pacotes computacionais."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "UEMG-OPT-17",
+      "nome": "Tópicos Avançados em Sistemas Operacionais",
+      "tipo": "Optativa",
+      "carga_horaria": 45,
+      "periodo": 0,
+      "ementa": "Características e evolução dos Sistemas Operacionais. Virtualização. Administração de Sistemas Operacionais. Comandos Linux: gerenciamentos de processos, memória, usuários, arquivos. Permissões de usuários e grupos. Shell Script. Segurança em Sistemas Operacionais. Estudos de caso."
+    },
+    "requisitos": []
+  },
+  {
+    "disciplina": {
+      "codigo": "UEMG-OPT-18",
+      "nome": "Tópicos Especiais em Engenharia de Computação",
+      "tipo": "Optativa",
+      "carga_horaria": 45,
+      "periodo": 0,
+      "ementa": "Essa disciplina é reservada para assuntos de atualidades, tais como: Aplicações em Engenharia de Computação, Discussão sobre Novas Tecnologias, reforço para ENADE, Elaboração de Projetos voltados ao empreendedorismo."
+    },
+    "requisitos": []
+  }
+]

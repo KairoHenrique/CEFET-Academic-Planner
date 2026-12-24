@@ -20,7 +20,13 @@ async function upsertDisciplina(
 ): Promise<void> {
   const { codigo, nome, periodo, tipo } = item.disciplina;
   const carga_horaria = resolveDisciplinaCh(item.disciplina.carga_horaria, cursoId);
-  const ementa = resolvePpcEmenta(codigo, nome, carga_horaria, cursoId);
+  const ementa = resolvePpcEmenta(
+    codigo,
+    nome,
+    carga_horaria,
+    cursoId,
+    item.disciplina.ementa
+  );
 
   await client.query(
     `

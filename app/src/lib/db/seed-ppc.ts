@@ -1,6 +1,6 @@
 import db from "./index";
 import { countDisciplinas, saveDisciplina, saveRequisito, getAluno } from "./queries";
-import { normalizeCefetCh } from "@/lib/disciplinas/cefet-ch";
+import { resolveDisciplinaCh } from "@/lib/disciplinas/cefet-ch";
 import { resolvePpcEmenta } from "@/lib/disciplinas/resolve-ppc-ementa";
 import { loadPpcSeedData, type PpcSeedItem } from "@/lib/db/ppc-seed-loader";
 import { resolveQueryCursoId } from "@/lib/db/resolve-query-curso-id";
@@ -23,14 +23,20 @@ function activeCursoId(): string {
 function withResolvedEmenta(item: PpcSeedItem): PpcSeedItem["disciplina"] {
   const cursoId = activeCursoId();
   const { codigo, nome, periodo, tipo } = item.disciplina;
-  const carga_horaria = normalizeCefetCh(item.disciplina.carga_horaria);
+  const carga_horaria = resolveDisciplinaCh(item.disciplina.carga_horaria, cursoId);
   return {
     codigo,
     nome,
     tipo,
     carga_horaria,
     periodo,
-    ementa: resolvePpcEmenta(codigo, nome, carga_horaria, cursoId),
+    ementa: resolvePpcEmenta(
+      codigo,
+      nome,
+      carga_horaria,
+      cursoId,
+      item.disciplina.ementa
+    ),
   };
 }
 

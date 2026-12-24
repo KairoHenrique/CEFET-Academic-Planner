@@ -49,15 +49,20 @@ export const DESIGN_MODA_CH_CATALOG: readonly ChCatalogEntry[] = [
 ] as const;
 
 /**
- * Metas de CH provisórias — UEMG Divinópolis · Engenharia da Computação.
- * Valores exatos serão atualizados após importação do PDF oficial do PPC (Fase 1B).
+ * Metas de CH — UEMG Divinópolis · Engenharia da Computação (Currículo Div 16 / Res. COEPE 293/2021).
+ * Fonte: PPC pág. 44 — total 4.395 h (293 créditos):
+ * - Obrigatória: 3.165 (Conteúdos Obrigatórios) + 270 (Estágio I–III) + 90 (TCC I–II) = 3.525 h
+ * - Optativa: 225 h (Optativas I–V)
+ * - Complementar: 150 h
+ * - Extensão: 405 h
+ * - Flexibilizada: 90 h (Eletivas I–II)
  */
 export const UEMG_ENG_COMPUTACAO_CH_CATALOG: readonly ChCatalogEntry[] = [
-  { tipoCh: "Obrigatória", totalRequired: 3000, color: "blue" },
-  { tipoCh: "Optativa", totalRequired: 240, color: "gold" },
-  { tipoCh: "Complementar", totalRequired: 120, color: "success" },
-  { tipoCh: "Extensão", totalRequired: 360, color: "warning" },
-  { tipoCh: "Flexibilizada", totalRequired: 0, color: "blue" },
+  { tipoCh: "Obrigatória", totalRequired: 3525, color: "blue" },
+  { tipoCh: "Optativa", totalRequired: 225, color: "gold" },
+  { tipoCh: "Complementar", totalRequired: 150, color: "success" },
+  { tipoCh: "Extensão", totalRequired: 405, color: "warning" },
+  { tipoCh: "Flexibilizada", totalRequired: 90, color: "blue" },
 ] as const;
 
 export const CH_TYPES: readonly ChType[] = ENG_COMPUTACAO_CH_CATALOG.map(

@@ -136,10 +136,19 @@ export function resolvePpcEmenta(
   codigo: string,
   nome: string,
   cargaHoraria: number,
-  cursoId = "eng-computacao"
+  cursoId = "eng-computacao",
+  storedEmenta?: string | null
 ): string {
   const chLabel = cargaHoraria > 0 ? `${cargaHoraria}h` : "conforme PPC";
   const instituicao = getInstituicaoForCurso(cursoId);
+
+  const trimmedStored = storedEmenta?.trim() ?? "";
+  if (trimmedStored && trimmedStored.toLowerCase() !== "a definir") {
+    if (trimmedStored.includes("Carga horária:")) {
+      return trimmedStored;
+    }
+    return `${trimmedStored}\n\n(Carga horária: ${chLabel} · ${instituicao.campusLabel})`;
+  }
 
   if (cursoId !== "eng-computacao") {
     return `A definir\n\n(Carga horária: ${chLabel} · PPC ${cursoId} · ${instituicao.campusLabel})`;
