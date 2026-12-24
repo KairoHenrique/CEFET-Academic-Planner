@@ -1,3 +1,4 @@
+import type { AppCursoId, AppInstituicaoId } from "@/lib/auth/account/types";
 import type { PriorityLevel } from "@/lib/types/priority";
 
 export interface PerfilAluno {
@@ -15,6 +16,8 @@ export interface PerfilAccount {
   /** E-mail informado no cadastro da conta (não é o e-mail institucional do SIGAA). */
   email: string | null;
   phone: string | null;
+  instituicaoId?: AppInstituicaoId;
+  cursoId?: AppCursoId;
   sigaaAuthError?: boolean;
 }
 
@@ -73,6 +76,10 @@ export interface PerfilResponse {
 export interface PatchPerfilBody {
   email?: string | null;
   phone?: string | null;
+  instituicaoId?: AppInstituicaoId;
+  cursoId?: AppCursoId;
+  /** Senha opcional do novo portal (SIGAA/Lyceum) ao trocar de instituição. */
+  portalPassword?: string;
   notifications?: Partial<NotificationPreferences>;
   /** Merge: códigos enviados atualizam o mapa na nuvem. */
   subjectPriorities?: Record<string, PriorityLevel>;

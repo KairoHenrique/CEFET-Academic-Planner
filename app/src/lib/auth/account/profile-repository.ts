@@ -307,6 +307,82 @@ export async function updateProfileContact(
   return mapProfileRow(row);
 }
 
+const CROSS_INSTITUTION_CONFIG_KEYS = [
+  "sync.last_at",
+  "sync.historico_at",
+  "sigaa.ch.total_curriculo",
+  "sigaa.ch.percent_integralizado",
+  "sigaa.ch.total_integralizado",
+  "sigaa.ch.from_historico_pdf",
+];
+
+/**
+ * Troca a instituição/curso da conta existente sem criar nova conta.
+ * Quando o curso/instituição muda, limpa `aluno`, `integralizacao` sincronizada
+ * e chaves de CH/sync para impedir qualquer vazamento entre faculdades.
+ * Os dados por disciplina (`historico`, `semestre_atual`, `notas`, `faltas`,
+ * `tarefas`, `grupo_membros`, `eventos_calendario`) já são isolados por `curso_id`.
+ */
+export async function updateProfileInstitutionAndCourse(
+  userId: string,
+  input: {
+    instituicaoId: AppInstituicaoId;
+    cursoId: AppCursoId;
+    sigaaPasswordEnc?: string;
+    clearCrossInstitutionState: boolean;
+  }
+): Promise<AppProfileRecord> {
+  const pool = getPostgresPool();
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const params: unknown[] = [userId, input.instituicaoId, input.cursoId];
+    const passwordSql = input.sigaaPasswordEnc
+      ? `, sigaa_password_enc = $4`
+      : "";
+    if (input.sigaaPasswordEnc) {
+      params.push(input.sigaaPasswordEnc);
+    }
+
+    const result = await client.query<ProfileRow>(
+      `UPDATE app_profiles
+       SET instituicao_id = $2,
+           curso_id = $3${passwordSql},
+           updated_at = now()
+       WHERE user_id = $1
+       RETURNING user_id, cpf, email, telefone, instituicao_id, curso_id, created_at`,
+      params
+    );
+
+    const row = result.rows[0];
+    if (!row) {
+      throw notFoundError("Perfil não encontrado.");
+    }
+
+    if (input.clearCrossInstitutionState) {
+      await client.query(`DELETE FROM aluno WHERE user_id = $1`, [userId]);
+      await client.query(
+        `DELETE FROM integralizacao WHERE user_id = $1 AND COALESCE(manual, 0) = 0`,
+        [userId]
+      );
+      await client.query(
+        `DELETE FROM configuracoes WHERE user_id = $1 AND chave = ANY($2::text[])`,
+        [userId, CROSS_INSTITUTION_CONFIG_KEYS]
+      );
+    }
+
+    await client.query("COMMIT");
+    return mapProfileRow(row);
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 /** Atualiza last_seen_at no maximo a cada 1h (barato; usado pelo withDb). */
 export async function touchProfileLastSeenAt(userId: string): Promise<void> {
   if (!userId.trim()) return;

@@ -21,6 +21,11 @@ import type {
 import { isChType, isManualChType } from "@/lib/integralizacao/ch-catalog";
 import type { PostIntegralizacaoBody } from "@/lib/types/integralizacao-api";
 import type { PatchPerfilBody } from "@/lib/types/perfil-api";
+import { isAppCursoId } from "@/lib/auth/account/curso-catalog";
+import {
+  isAppInstituicaoId,
+  resolveInstituicaoIdForCurso,
+} from "@/lib/auth/account/institution-catalog";
 import {
   isPriorityLevel,
   normalizePriorityLevel,
@@ -704,6 +709,46 @@ export function parsePatchPerfilBody(body: unknown): PatchPerfilBody {
           : (() => {
               throw validationError("Celular inválido.");
             })();
+  }
+
+  if (record.instituicaoId !== undefined && record.cursoId === undefined) {
+    throw validationError("Selecione também o curso da instituição.");
+  }
+
+  if (record.cursoId !== undefined) {
+    if (typeof record.cursoId !== "string" || !isAppCursoId(record.cursoId.trim())) {
+      throw validationError("Curso inválido.");
+    }
+    const cursoId = record.cursoId.trim() as NonNullable<PatchPerfilBody["cursoId"]>;
+    const resolvedInst = resolveInstituicaoIdForCurso(cursoId);
+
+    if (record.instituicaoId !== undefined) {
+      if (
+        typeof record.instituicaoId !== "string" ||
+        !isAppInstituicaoId(record.instituicaoId.trim())
+      ) {
+        throw validationError("Instituição inválida.");
+      }
+      if (record.instituicaoId.trim() !== resolvedInst) {
+        throw validationError("Curso não pertence à instituição selecionada.");
+      }
+    }
+
+    patch.cursoId = cursoId;
+    patch.instituicaoId = resolvedInst;
+  }
+
+  if (record.portalPassword !== undefined) {
+    if (typeof record.portalPassword !== "string") {
+      throw validationError("Senha do portal inválida.");
+    }
+    const trimmed = record.portalPassword.trim();
+    if (trimmed.length > 0 && trimmed.length < 4) {
+      throw validationError("Senha do portal deve ter ao menos 4 caracteres.");
+    }
+    if (trimmed.length >= 4) {
+      patch.portalPassword = record.portalPassword;
+    }
   }
 
   if (record.notifications !== undefined) {

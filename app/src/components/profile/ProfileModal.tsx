@@ -3,6 +3,13 @@
 import { Modal } from "@/components/ui/Modal";
 import { ProfileModalBody } from "@/components/profile/ProfileModalBody";
 import { useProfileSettings } from "@/hooks/useProfileSettings";
+import { saveSelectedInstituicaoId } from "@/lib/auth/selected-institution";
+import {
+  AVATAR_INITIALS_KEY,
+  getSession,
+  setSession,
+} from "@/lib/auth/session";
+import type { AppCursoId, AppInstituicaoId } from "@/lib/auth/account/types";
 import type { NotificationPreferences, PerfilResponse } from "@/lib/types/perfil-api";
 
 interface ProfileModalProps {
@@ -27,6 +34,36 @@ export function ProfileModal({
     });
   };
 
+  const handleSwitchInstitution = async (input: {
+    instituicaoId: AppInstituicaoId;
+    cursoId: AppCursoId;
+    portalPassword?: string;
+  }) => {
+    await patchProfileAsync({
+      instituicaoId: input.instituicaoId,
+      cursoId: input.cursoId,
+      portalPassword: input.portalPassword,
+    });
+
+    const current = getSession();
+    if (current) {
+      setSession({
+        ...current,
+        instituicaoId: input.instituicaoId,
+        cursoId: input.cursoId,
+      });
+    }
+    saveSelectedInstituicaoId(input.instituicaoId);
+    try {
+      localStorage.removeItem(AVATAR_INITIALS_KEY);
+    } catch {
+      // ignora
+    }
+
+    onClose();
+    window.location.reload();
+  };
+
   const handleToggleNotification = (
     key: keyof NotificationPreferences,
     enabled: boolean
@@ -43,6 +80,7 @@ export function ProfileModal({
           isSaving={isSaving}
           saveError={error}
           onSaveContact={handleSaveContact}
+          onSwitchInstitution={handleSwitchInstitution}
           onToggleNotification={handleToggleNotification}
           onClose={onClose}
         />

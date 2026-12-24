@@ -586,6 +586,8 @@ export interface PerfilAccount {
   cpf: string | null;
   email: string | null;
   phone: string | null;
+  instituicaoId?: AppInstituicaoId;
+  cursoId?: AppCursoId;
 }
 
 export interface PerfilSubscription {
@@ -617,6 +619,9 @@ export interface PerfilResponse {
 export interface PatchPerfilBody {
   email?: string | null;
   phone?: string | null;
+  instituicaoId?: AppInstituicaoId;
+  cursoId?: AppCursoId;
+  portalPassword?: string;
   notifications?: Partial<NotificationPreferences>;
   subjectPriorities?: Record<string, PriorityLevel>;
 }

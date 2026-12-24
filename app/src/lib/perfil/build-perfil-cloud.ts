@@ -52,6 +52,8 @@ export async function buildPerfilCloud(
       cpf: profile.cpf,
       email: profile.email,
       phone: profile.telefone,
+      instituicaoId: profile.instituicaoId,
+      cursoId: profile.cursoId,
       sigaaAuthError: !(await hasEncryptedPasswordByCpf(profile.cpf)),
     },
     subscription: await buildCloudSubscription(profile.cpf),

@@ -38,6 +38,7 @@ import { getIntegrationTotalHours } from "../src/lib/integralizacao/ch-catalog";
 import { resolvePpcEmenta } from "../src/lib/disciplinas/resolve-ppc-ementa";
 import { isChGatedCapstone } from "../src/lib/mapa/period-ch-gates";
 import { assertSigaaPortalForProfile } from "../src/lib/sync/assert-portal-institution";
+import { parsePatchPerfilBody } from "../src/lib/api/validate";
 
 describe("Multi-instituição — catálogo e regras acadêmicas", () => {
   it("lista UFCIMG e UEMG com metadados de portal e regras corretos", () => {
@@ -379,6 +380,39 @@ describe("Isolamento entre instituições (UFCIMG × UEMG)", () => {
     assert.match(
       mirrorTablesSrc,
       /DELETE FROM grupo_membros WHERE user_id = \$1 AND curso_id = \$2/
+    );
+
+    const profileRepoSrc = readFileSync(
+      join(__dirname, "../src/lib/auth/account/profile-repository.ts"),
+      "utf8"
+    );
+    assert.match(profileRepoSrc, /updateProfileInstitutionAndCourse/);
+    assert.match(profileRepoSrc, /DELETE FROM aluno WHERE user_id = \$1/);
+  });
+
+  it("parsePatchPerfilBody valida troca de instituição/curso com segurança", () => {
+    const parsed = parsePatchPerfilBody({
+      instituicaoId: "uemg-div",
+      cursoId: "uemg-eng-computacao",
+      portalPassword: "novaSenha123",
+    });
+    assert.equal(parsed.instituicaoId, "uemg-div");
+    assert.equal(parsed.cursoId, "uemg-eng-computacao");
+    assert.equal(parsed.portalPassword, "novaSenha123");
+
+    // Rejeita curso de outra instituição
+    assert.throws(() =>
+      parsePatchPerfilBody({
+        instituicaoId: "ufcimg-div",
+        cursoId: "uemg-eng-computacao",
+      })
+    );
+
+    // Rejeita instituição sem curso
+    assert.throws(() =>
+      parsePatchPerfilBody({
+        instituicaoId: "uemg-div",
+      })
     );
   });
 });
