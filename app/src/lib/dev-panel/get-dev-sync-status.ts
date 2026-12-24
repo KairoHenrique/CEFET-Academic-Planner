@@ -1,5 +1,6 @@
 import { isPostgresBackend } from "@/lib/db/backend/config";
 import { getPostgresPool } from "@/lib/db/postgres/pool";
+import { resolveAdaptiveUemgSyncIntervalMinutes } from "@/lib/lyceum/adaptive-sync-interval";
 import { maskCpf } from "@/lib/dev-panel/mask-cpf";
 import type {
   DevOrchestratorPlanItem,
@@ -206,11 +207,14 @@ export async function getDevSyncStatus(): Promise<DevSyncStatusResponse> {
     })
   );
 
+  const uemgInterval = resolveAdaptiveUemgSyncIntervalMinutes(
+    eligibleUemgCpfs.length
+  );
   for (const cpf of eligibleUemgCpfs) {
     nextActions.push({
       order: nextActions.length + 1,
       label: `Lyceum — Sync UEMG (${maskCpf(cpf)})`,
-      reason: "hourly_lyceum",
+      reason: `lyceum_auto_${uemgInterval}m`,
     });
   }
 

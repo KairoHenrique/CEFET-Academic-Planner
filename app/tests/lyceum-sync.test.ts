@@ -6,6 +6,10 @@ import { encryptLyceumPassword } from "../src/lib/lyceum/encrypt-password";
 import { buildLyceumSnapshot } from "../src/lib/lyceum/build-lyceum-snapshot";
 import type { LyceumFullPayload } from "../src/lib/lyceum/types";
 import { assertLyceumPortalForProfile } from "../src/lib/sync/assert-portal-institution";
+import {
+  resolveAdaptiveUemgSyncIntervalMinutes,
+  resolveUemgCooldownThresholdMinutes,
+} from "../src/lib/lyceum/adaptive-sync-interval";
 
 function makeBasePayload(): LyceumFullPayload {
   return {
@@ -273,5 +277,20 @@ describe("Fase 2 — Lyceum (UEMG Divinópolis)", () => {
         "status" in err &&
         (err as { status: number }).status === 422
     );
+  });
+
+  it("resolveAdaptiveUemgSyncIntervalMinutes escala 15m -> 30m -> 60m conforme contas ativas", () => {
+    assert.equal(resolveAdaptiveUemgSyncIntervalMinutes(0), 15);
+    assert.equal(resolveAdaptiveUemgSyncIntervalMinutes(1), 15);
+    assert.equal(resolveAdaptiveUemgSyncIntervalMinutes(15), 15);
+    assert.equal(resolveAdaptiveUemgSyncIntervalMinutes(16), 30);
+    assert.equal(resolveAdaptiveUemgSyncIntervalMinutes(30), 30);
+    assert.equal(resolveAdaptiveUemgSyncIntervalMinutes(31), 60);
+    assert.equal(resolveAdaptiveUemgSyncIntervalMinutes(60), 60);
+    assert.equal(resolveAdaptiveUemgSyncIntervalMinutes(100), 60);
+
+    assert.equal(resolveUemgCooldownThresholdMinutes(15), 14);
+    assert.equal(resolveUemgCooldownThresholdMinutes(30), 28);
+    assert.equal(resolveUemgCooldownThresholdMinutes(60), 55);
   });
 });

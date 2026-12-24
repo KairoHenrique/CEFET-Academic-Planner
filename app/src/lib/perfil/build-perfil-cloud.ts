@@ -59,7 +59,7 @@ export async function buildPerfilCloud(
     subscription: await buildCloudSubscription(profile.cpf),
     sync: {
       automatic: true,
-      intervalMinutes: resolveCloudSyncIntervalMinutesForInstitution(
+      intervalMinutes: await resolveCloudSyncIntervalMinutesForInstitution(
         profile.instituicaoId
       ),
       lastSyncAt: await resolveCloudSyncLastAt(profile.userId),

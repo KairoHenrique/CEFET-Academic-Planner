@@ -6,6 +6,11 @@ import {
   resolveInstituicaoIdForCurso,
 } from "@/lib/auth/account/institution-catalog";
 import type { AppCursoId, AppProfileRecord } from "@/lib/auth/account/types";
+import {
+  UEMG_MAX_ACCOUNTS_PER_TICK,
+  resolveAdaptiveUemgSyncIntervalMinutes,
+  resolveUemgCooldownThresholdMinutes,
+} from "@/lib/lyceum/adaptive-sync-interval";
 import { runLyceumSyncForProfile } from "@/lib/lyceum/run-lyceum-sync";
 import {
   enqueueCloudSyncJob,
@@ -61,8 +66,6 @@ async function persistOrchestratorState(
   await pgSetOrchestratorState("orchestrator.last_tick", nowIso);
 }
 
-const UEMG_MAX_ACCOUNTS_PER_TICK = 15;
-
 async function listEligibleCpfsForDeepSync(): Promise<string[]> {
   if (!isPostgresBackend()) {
     return [];
@@ -91,6 +94,27 @@ async function listEligibleUemgProfilesForSync(
   }
 
   const pool = getPostgresPool();
+  const countRes = await pool.query<{ total: number }>(
+    `SELECT COUNT(*)::int AS total
+     FROM app_profiles
+     WHERE sigaa_password_enc IS NOT NULL
+       AND length(trim(sigaa_password_enc)) > 0
+       AND COALESCE(instituicao_id, 'ufcimg-div') = 'uemg-div'
+       AND last_seen_at IS NOT NULL
+       AND last_seen_at >= now() - interval '15 days'`
+  );
+  const activeCount = Number(countRes.rows[0]?.total ?? 0);
+  if (activeCount === 0) return [];
+
+  if (activeCount > 60) {
+    console.warn(
+      `[orchestrator] UEMG atingiu ${activeCount} contas ativas — recomenda-se mover o batch horário para o Servidor ACME.`
+    );
+  }
+
+  const intervalMinutes = resolveAdaptiveUemgSyncIntervalMinutes(activeCount);
+  const thresholdMinutes = resolveUemgCooldownThresholdMinutes(intervalMinutes);
+
   const result = await pool.query<{
     user_id: string;
     cpf: string;
@@ -123,7 +147,7 @@ async function listEligibleUemgProfilesForSync(
              WHEN c.valor ~ '^\\d{4}-\\d{2}-\\d{2}T' THEN c.valor::timestamptz
              ELSE NULL
            END
-         ) < now() - interval '55 minutes'
+         ) < now() - ($3::int * interval '1 minute')
        )
      ORDER BY COALESCE(
        CASE
@@ -133,7 +157,7 @@ async function listEligibleUemgProfilesForSync(
        to_timestamp(0)
      ) ASC
      LIMIT $1`,
-    [UEMG_MAX_ACCOUNTS_PER_TICK, force]
+    [UEMG_MAX_ACCOUNTS_PER_TICK, force, thresholdMinutes]
   );
 
   return result.rows.map((row) => {
