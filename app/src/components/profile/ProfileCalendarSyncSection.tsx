@@ -22,7 +22,7 @@ const GOOGLE_CALENDAR_ADD_BY_URL = "https://calendar.google.com/calendar/u/0/r/s
 
 const CATEGORY_COPY: Record<CalendarSyncCategory, { label: string; hint: string }> = {
   aulas: { label: "Aulas", hint: "Horários da grade" },
-  tarefas: { label: "Tarefas", hint: "Prazos e avaliações do SIGAA" },
+  tarefas: { label: "Tarefas", hint: "Prazos e avaliações do portal" },
   eventos: { label: "Seus eventos", hint: "Provas e eventos criados por você" },
   academico: { label: "Calendário acadêmico", hint: "Matrícula, feriados…" },
 };

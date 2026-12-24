@@ -9,7 +9,7 @@ const PREF_OPTIONS: Array<{
   hint: string;
 }> = [
   { key: "tasks", label: "Novas tarefas", hint: "Portal" },
-  { key: "grades", label: "Notas", hint: "SIGAA" },
+  { key: "grades", label: "Notas", hint: "" },
   { key: "taskReminders", label: "Prazos", hint: "24h e 1h antes" },
   { key: "calendarReminders", label: "Eventos", hint: "Cadastro, 1 dia antes e no dia" },
   { key: "classReminders", label: "Aulas", hint: "30 min antes" },
@@ -38,7 +38,7 @@ export function ProfilePrefToggle({
     <label className="profile-pref-item" htmlFor={inputId}>
       <span className="profile-pref-item-copy">
         <span className="profile-pref-item-label">{label}</span>
-        <span className="profile-pref-item-hint">{hint}</span>
+        {hint ? <span className="profile-pref-item-hint">{hint}</span> : null}
       </span>
       <span className="profile-pref-switch-wrap">
         <input

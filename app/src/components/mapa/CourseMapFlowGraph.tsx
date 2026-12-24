@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Background,
   BackgroundVariant,
@@ -21,6 +22,7 @@ import {
   ExpandableStage,
   ExpandToggleButton,
 } from "@/components/ui/ExpandableStage";
+import { disciplinaDetailPath } from "@/lib/disciplinas/disciplina-path";
 import {
   applyEdgeFocus,
   applyNodeFocus,
@@ -57,6 +59,7 @@ function FitViewOnData({ nodeCount }: { nodeCount: number }) {
 }
 
 function CourseMapFlowGraphInner({ grafo }: { grafo: MapaGrafoResponse }) {
+  const router = useRouter();
   const [activeId, setActiveId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
   const { fitView } = useReactFlow();
@@ -133,6 +136,19 @@ function CourseMapFlowGraphInner({ grafo }: { grafo: MapaGrafoResponse }) {
     [cancelClear, isTouchMap]
   );
 
+  const handleNodeDoubleClick = useCallback<NodeMouseHandler>(
+    (event, node) => {
+      if (isTouchMap || node.type !== "course") return;
+      event.preventDefault();
+      event.stopPropagation();
+      const code = (node.data as MapaGrafoNodeData | undefined)?.code ?? node.id;
+      if (!code) return;
+      setExpanded(false);
+      router.push(disciplinaDetailPath(code));
+    },
+    [isTouchMap, router]
+  );
+
   const handlePane = useCallback(() => {
     cancelClear();
     setActiveId(null);
@@ -182,7 +198,7 @@ function CourseMapFlowGraphInner({ grafo }: { grafo: MapaGrafoResponse }) {
 
       <p className="cmap-hint cmap-hint--desktop" role="note">
         Passe o mouse sobre uma disciplina para ver <strong>pré-requisitos</strong> e o que ela{" "}
-        <strong>desbloqueia</strong>. Role a rodinha no grafo para <strong>zoom</strong>.
+        <strong>desbloqueia</strong>. Clique <strong>2×</strong> para abrir a matéria · role a rodinha para <strong>zoom</strong>.
       </p>
       <p className="cmap-hint cmap-hint--touch" role="note">
         Toque em uma disciplina para destacar <strong>pré-requisitos</strong> e o que ela{" "}
@@ -204,8 +220,10 @@ function CourseMapFlowGraphInner({ grafo }: { grafo: MapaGrafoResponse }) {
           onNodeMouseEnter={handleEnter}
           onNodeMouseLeave={handleLeave}
           onNodeClick={isTouchMap ? handleNodeClick : undefined}
+          onNodeDoubleClick={handleNodeDoubleClick}
           onPaneClick={handlePane}
           zoomOnScroll={!isTouchMap}
+          zoomOnDoubleClick={false}
           zoomOnPinch
           panOnScroll={false}
           /* Sem isto no desktop a rodinha sobe a página e o zoom não engata. */

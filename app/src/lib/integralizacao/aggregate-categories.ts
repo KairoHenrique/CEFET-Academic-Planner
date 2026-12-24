@@ -79,7 +79,7 @@ export function aggregateIntegralizacaoCategories(
     const pending = resolvePendingHours(typeRows, total, done);
 
     return {
-      label: entry.tipoCh,
+      label: entry.displayLabel ?? entry.tipoCh,
       done,
       total,
       pending,

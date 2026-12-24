@@ -4,8 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
 import { PlannerSelect } from "@/components/ui/PlannerSelect";
-import { MANUAL_CH_TYPES } from "@/lib/integralizacao/ch-catalog";
-import type { ChType } from "@/lib/integralizacao/ch-catalog";
+import { getSession } from "@/lib/auth/session";
+import {
+  MANUAL_CH_TYPES,
+  resolveChDisplayLabel,
+  type ChType,
+} from "@/lib/integralizacao/ch-catalog";
 import type { PostIntegralizacaoBody } from "@/lib/types/integralizacao-api";
 import { ApiClientError } from "@/lib/api/client";
 
@@ -26,9 +30,14 @@ export function RegisterHoursModal({
   const [horasValue, setHorasValue] = useState("");
   const [error, setError] = useState<string | null>(null);
 
+  const cursoId = getSession()?.cursoId;
   const categoryOptions = useMemo(
-    () => MANUAL_CH_TYPES.map((type) => ({ value: type, label: type })),
-    []
+    () =>
+      MANUAL_CH_TYPES.map((type) => ({
+        value: type,
+        label: resolveChDisplayLabel(type, cursoId),
+      })),
+    [cursoId]
   );
 
   useEffect(() => {

@@ -11,6 +11,7 @@ export type ChType =
 
 export interface ChCatalogEntry {
   tipoCh: ChType;
+  displayLabel?: string;
   totalRequired: number;
   color: IntegrationCategory["color"];
 }
@@ -62,7 +63,12 @@ export const UEMG_ENG_COMPUTACAO_CH_CATALOG: readonly ChCatalogEntry[] = [
   { tipoCh: "Optativa", totalRequired: 225, color: "gold" },
   { tipoCh: "Complementar", totalRequired: 150, color: "success" },
   { tipoCh: "Extensão", totalRequired: 405, color: "warning" },
-  { tipoCh: "Flexibilizada", totalRequired: 90, color: "blue" },
+  {
+    tipoCh: "Flexibilizada",
+    displayLabel: "Eletiva",
+    totalRequired: 90,
+    color: "blue",
+  },
 ] as const;
 
 export const CH_TYPES: readonly ChType[] = ENG_COMPUTACAO_CH_CATALOG.map(
@@ -103,6 +109,16 @@ export function getChCatalogForCurso(
 /** Catálogo padrão (client-safe — Eng. Comp.). No servidor Postgres use `getChCatalogForCurso(resolveQueryCursoId())`. */
 export function getChCatalog(): readonly ChCatalogEntry[] {
   return getChCatalogForCurso(DEFAULT_CURSO_ID);
+}
+
+export function resolveChDisplayLabel(
+  tipoCh: ChType,
+  cursoId: AppCursoId | string = DEFAULT_CURSO_ID
+): string {
+  const entry = getChCatalogForCurso(cursoId).find(
+    (item) => item.tipoCh === tipoCh
+  );
+  return entry?.displayLabel ?? tipoCh;
 }
 
 export function getIntegrationTotalHours(

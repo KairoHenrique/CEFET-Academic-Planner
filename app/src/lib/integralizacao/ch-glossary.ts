@@ -108,12 +108,14 @@ export function getChGlossaryForCurso(
   const isUemg = instituicao.id === "uemg-div";
   const regulation = courseRegulation(cursoId);
   return GLOSSARY_COPY.map((entry) => {
-    const description = isUemg
+    let title = entry.title;
+    let summary = entry.summary;
+    let description = isUemg
       ? entry.description
           .replaceAll("SIGAA", instituicao.portalLabel)
           .replaceAll("UFCIMG", instituicao.shortLabel)
       : entry.description;
-    const examples = isUemg
+    let examples = isUemg
       ? entry.examples.map((ex) =>
           ex
             .replaceAll("SIGAA", instituicao.portalLabel)
@@ -122,8 +124,24 @@ export function getChGlossaryForCurso(
         )
       : entry.examples;
 
+    if (isUemg && entry.tipoCh === "Optativa") {
+      title = "Optativa";
+    } else if (isUemg && entry.tipoCh === "Flexibilizada") {
+      title = "Eletiva";
+      summary =
+        "Disciplinas eletivas (Eletiva I e II) cursadas em outros cursos de graduação.";
+      description =
+        "Para enriquecimento cultural e atualização, o PPC exige 90h (6 créditos) em disciplinas eletivas de qualquer outro curso de graduação da UEMG que não pertençam à matriz de Engenharia da Computação.";
+      examples = [
+        "Eletiva I (45h) e Eletiva II (45h) cursadas em outro curso de graduação",
+        "Disciplina fora da matriz de Eng. Computação validada como eletiva",
+      ];
+    }
+
     return {
       ...entry,
+      title,
+      summary,
       description,
       examples,
       ppcHours: hoursFor(entry.tipoCh, cursoId),

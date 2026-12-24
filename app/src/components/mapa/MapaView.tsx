@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PageGrid } from "@/components/layout/PageGrid";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DashboardStateCard } from "@/components/dashboard/DashboardStateCard";
@@ -15,8 +15,18 @@ type MapaViewMode = "grade" | "grafo";
 
 export function MapaView() {
   const [mode, setMode] = useState<MapaViewMode>("grade");
+  const [warningDismissed, setWarningDismissed] = useState(false);
   const mapa = useMapa();
   const grafo = useMapaGrafo(mode === "grafo");
+
+  const historicoMissing = Boolean(mapa.data && !mapa.data.historicoSynced);
+  useEffect(() => {
+    if (!historicoMissing || warningDismissed) return;
+    const timer = window.setTimeout(() => {
+      setWarningDismissed(true);
+    }, 5_000);
+    return () => window.clearTimeout(timer);
+  }, [historicoMissing, warningDismissed]);
 
   const loading = mapa.loading || (mode === "grafo" && grafo.loading);
   const needsSync = mapa.needsSync || (mode === "grafo" && grafo.needsSync);
@@ -80,7 +90,7 @@ export function MapaView() {
       <div className="col-12">
         <MapaStatsBar stats={mapa.data.stats} />
       </div>
-      {!mapa.data.historicoSynced && (
+      {historicoMissing && !warningDismissed && (
         <div className="col-12 mapa-historico-warning" role="status">
           <p>
             Histórico escolar ainda não sincronizou — disciplinas concluídas podem
