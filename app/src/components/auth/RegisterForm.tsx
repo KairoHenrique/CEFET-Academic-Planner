@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { Input } from "@/components/ui/Input";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { PlannerSelect } from "@/components/ui/PlannerSelect";
@@ -47,6 +48,7 @@ export function RegisterForm({
   onCursoChange,
 }: RegisterFormProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const [email, setEmail] = useState("");
   const [telefone, setTelefone] = useState("");
@@ -113,6 +115,7 @@ export function RegisterForm({
         password,
         acceptedLegal: buildLegalConsentPayload(true),
       });
+      queryClient.clear();
       persistCloudAuthSession(result);
       const giftRedeem = await redeemPendingGiftKeyAfterAuth();
       router.push(

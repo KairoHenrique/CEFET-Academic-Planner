@@ -7,14 +7,15 @@ import {
 
 const STORAGE_PREFIX = "planner:notifications:baseline:";
 
-/** CPF só dígitos quando possível — evita baseline “sumir” se o username mudar de formato. */
+/** CPF + cursoId — evita baseline/novidades vazarem entre contas de cursos diferentes. */
 export function notificationStorageIdentity(): string | null {
   const session = getSession();
   if (!session) return null;
   const raw = (session.cpf ?? session.username)?.trim();
   if (!raw) return null;
   const digits = normalizeCpf(raw);
-  return digits.length >= 11 ? digits : raw.toLowerCase();
+  const base = digits.length >= 11 ? digits : raw.toLowerCase();
+  return session.cursoId ? `${base}:${session.cursoId}` : base;
 }
 
 function storageKey(): string | null {

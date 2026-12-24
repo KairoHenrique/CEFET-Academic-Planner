@@ -19,7 +19,8 @@ function readCachedInitials(): string | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { user?: string; initials?: string };
     const session = getSession();
-    const userKey = session?.cpf?.trim() || session?.username?.trim() || "";
+    const baseKey = session?.cpf?.trim() || session?.username?.trim() || "";
+    const userKey = baseKey ? `${baseKey}:${session?.cursoId ?? "default"}` : "";
     if (!userKey || parsed.user !== userKey) return null;
     return normalizeInitials(parsed.initials);
   } catch {
@@ -43,11 +44,14 @@ export function ProfileMenu() {
     setCachedInitials(liveInitials);
     try {
       const session = getSession();
-      const userKey = session?.cpf?.trim() || session?.username?.trim() || "";
-      if (userKey) {
+      const baseKey = session?.cpf?.trim() || session?.username?.trim() || "";
+      if (baseKey) {
         localStorage.setItem(
           AVATAR_INITIALS_KEY,
-          JSON.stringify({ user: userKey, initials: liveInitials })
+          JSON.stringify({
+            user: `${baseKey}:${session?.cursoId ?? "default"}`,
+            initials: liveInitials,
+          })
         );
       }
     } catch {

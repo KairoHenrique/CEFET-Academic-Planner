@@ -1,4 +1,4 @@
-import type { AppCursoId } from "@/lib/auth/account/types";
+import type { AppCursoId, AppInstituicaoId } from "@/lib/auth/account/types";
 import type { PerfilSubscriptionStatus } from "@/lib/types/perfil-api";
 import type { EffectiveSyncPolicy, SyncPolicyOverrides } from "@/lib/sync-policy/types";
 import type {
@@ -31,6 +31,7 @@ export interface DevAccountRecord {
   cpfLast4: string;
   displayName: string;
   matricula: string | null;
+  instituicaoId: AppInstituicaoId;
   cursoId: AppCursoId | string;
   email: string | null;
   credentialSaved: boolean;
@@ -45,6 +46,7 @@ export interface DevAccountPublicView {
   cpfLast4: string;
   displayName: string;
   matricula: string | null;
+  instituicaoId: AppInstituicaoId;
   cursoId: AppCursoId | string;
   email: string | null;
   credentialSaved: boolean;

@@ -12,6 +12,7 @@ import { RuSaldoChip } from "@/components/dashboard/RuSaldoChip";
 import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
 import { DashboardStateCard } from "@/components/dashboard/DashboardStateCard";
 import { useDashboard } from "@/hooks/useDashboard";
+import { useSync } from "@/hooks/useSync";
 import { getSession } from "@/lib/auth/session";
 import { getInstituicaoConfig, getInstituicaoForCurso } from "@/lib/auth/account/institution-catalog";
 
@@ -24,6 +25,7 @@ function getGreeting(): string {
 
 export function DashboardView() {
   const { data, loading, error, needsSync, refetch } = useDashboard();
+  const sync = useSync();
   const [greeting, setGreeting] = useState("Olá,");
 
   useEffect(() => {
@@ -44,14 +46,33 @@ export function DashboardView() {
       ? getInstituicaoConfig(session.instituicaoId)
       : getInstituicaoForCurso(session?.cursoId);
 
+    if (sync.syncing) {
+      return (
+        <PageGrid>
+          <DashboardStateCard
+            title={`Sincronizando com o ${instituicao.portalLabel}…`}
+            message={
+              sync.stepLabel ||
+              `Importando histórico, disciplinas e notas da ${instituicao.campusLabel}…`
+            }
+          />
+        </PageGrid>
+      );
+    }
+
     if (instituicao.portalProvider === "lyceum") {
       return (
         <PageGrid>
           <DashboardStateCard
             title={`Sincronize com o ${instituicao.portalLabel}`}
-            message={`Clique em "Sync ${instituicao.portalLabel}" na barra superior para importar seu histórico e disciplinas da ${instituicao.campusLabel} — ou abra o Mapa do Curso para marcar matérias concluídas.`}
-            actionLabel="Abrir Mapa do Curso"
-            actionHref="/mapa"
+            message={`Clique abaixo para importar seu histórico e disciplinas da ${instituicao.campusLabel} — ou abra o Mapa do Curso para marcar matérias concluídas.`}
+            actionLabel={`Sincronizar com ${instituicao.portalLabel}`}
+            onRetry={() =>
+              void sync.startSync(undefined, {
+                mode: "full",
+                trigger: "first_login",
+              })
+            }
           />
         </PageGrid>
       );
@@ -61,9 +82,14 @@ export function DashboardView() {
       <PageGrid>
         <DashboardStateCard
           title="Nenhum dado sincronizado"
-          message={`Faça login e sincronize com o ${instituicao.portalLabel} para ver seu dashboard acadêmico.`}
-          actionLabel="Ir para login"
-          actionHref="/login"
+          message={`Sincronize com o ${instituicao.portalLabel} para importar seu histórico, disciplinas e notas.`}
+          actionLabel={`Sincronizar com ${instituicao.portalLabel}`}
+          onRetry={() =>
+            void sync.startSync(undefined, {
+              mode: "full",
+              trigger: "first_login",
+            })
+          }
         />
       </PageGrid>
     );

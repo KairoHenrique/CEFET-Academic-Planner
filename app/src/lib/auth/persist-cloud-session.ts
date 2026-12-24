@@ -1,7 +1,14 @@
 import type { AccountAuthResult } from "@/lib/auth/account/types";
 import { resolveInstituicaoIdForCurso } from "@/lib/auth/account/institution-catalog";
-import { saveSelectedInstituicaoId } from "@/lib/auth/selected-institution";
-import { setSession, type AuthSession } from "@/lib/auth/session";
+import {
+  saveSelectedCursoId,
+  saveSelectedInstituicaoId,
+} from "@/lib/auth/selected-institution";
+import {
+  AVATAR_INITIALS_KEY,
+  setSession,
+  type AuthSession,
+} from "@/lib/auth/session";
 
 export function persistCloudAuthSession(result: AccountAuthResult): AuthSession {
   const instituicaoId =
@@ -22,6 +29,20 @@ export function persistCloudAuthSession(result: AccountAuthResult): AuthSession 
   };
   setSession(session);
   saveSelectedInstituicaoId(instituicaoId);
-  // Sem sync automatico no login — usuario clica para sincronizar.
+  saveSelectedCursoId(result.profile.cursoId);
+  if (typeof window !== "undefined") {
+    try {
+      localStorage.removeItem(AVATAR_INITIALS_KEY);
+    } catch {
+      // ignora
+    }
+    try {
+      sessionStorage.removeItem(
+        `acme-hub:first-sync-triggered:${result.profile.cpf}:${result.profile.cursoId}`
+      );
+    } catch {
+      // ignora
+    }
+  }
   return session;
 }

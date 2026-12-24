@@ -13,6 +13,7 @@ export function toDevAccountPublicView(
     cpfLast4: account.cpfLast4,
     displayName: account.displayName,
     matricula: account.matricula,
+    instituicaoId: account.instituicaoId,
     cursoId: account.cursoId,
     email: account.email,
     credentialSaved: account.credentialSaved,

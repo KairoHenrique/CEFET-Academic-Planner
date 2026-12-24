@@ -2,6 +2,12 @@ import { isPostgresBackend } from "@/lib/db/backend/config";
 import { getPostgresPool } from "@/lib/db/postgres/pool";
 import { isSqliteAllowed } from "@/lib/db/backend/sqlite-guard";
 import {
+  isAppInstituicaoId,
+  resolveInstituicaoIdForCurso,
+} from "@/lib/auth/account/institution-catalog";
+import type { AppCursoId, AppProfileRecord } from "@/lib/auth/account/types";
+import { runLyceumSyncForProfile } from "@/lib/lyceum/run-lyceum-sync";
+import {
   enqueueCloudSyncJob,
   isCloudSyncWorkerConfigured,
 } from "@/lib/sync-queue/cloud-sync-queue";
@@ -55,6 +61,8 @@ async function persistOrchestratorState(
   await pgSetOrchestratorState("orchestrator.last_tick", nowIso);
 }
 
+const UEMG_MAX_ACCOUNTS_PER_TICK = 15;
+
 async function listEligibleCpfsForDeepSync(): Promise<string[]> {
   if (!isPostgresBackend()) {
     return [];
@@ -73,6 +81,51 @@ async function listEligibleCpfsForDeepSync(): Promise<string[]> {
      ORDER BY cpf`
   );
   return result.rows.map((row) => row.cpf);
+}
+
+async function listEligibleUemgProfilesForSync(): Promise<AppProfileRecord[]> {
+  if (!isPostgresBackend()) {
+    return [];
+  }
+
+  const pool = getPostgresPool();
+  const result = await pool.query<{
+    user_id: string;
+    cpf: string;
+    email: string;
+    telefone: string;
+    instituicao_id: string | null;
+    curso_id: string;
+    created_at: Date;
+  }>(
+    `SELECT user_id, cpf, email, telefone, instituicao_id, curso_id, created_at
+     FROM app_profiles
+     WHERE sigaa_password_enc IS NOT NULL
+       AND length(trim(sigaa_password_enc)) > 0
+       AND COALESCE(instituicao_id, 'ufcimg-div') = 'uemg-div'
+       AND last_seen_at IS NOT NULL
+       AND last_seen_at >= now() - interval '15 days'
+     ORDER BY updated_at ASC
+     LIMIT $1`,
+    [UEMG_MAX_ACCOUNTS_PER_TICK]
+  );
+
+  return result.rows.map((row) => {
+    const cursoId = row.curso_id as AppCursoId;
+    const instituicaoId =
+      row.instituicao_id && isAppInstituicaoId(row.instituicao_id)
+        ? row.instituicao_id
+        : resolveInstituicaoIdForCurso(cursoId);
+    return {
+      userId: row.user_id,
+      cpf: row.cpf,
+      email: row.email,
+      telefone: row.telefone,
+      instituicaoId,
+      cursoId,
+      createdAt: row.created_at.toISOString(),
+    };
+  });
 }
 
 /**
@@ -276,6 +329,28 @@ export async function runSyncOrchestratorTick(options?: {
       } catch {
         executed.push({
           action: `enqueue_deep:${action.cpf}`,
+          status: "skipped",
+        });
+      }
+    }
+  }
+
+  if (options?.force || (policy.nightly.enabled && plan.inNightlyWindow)) {
+    const uemgProfiles = await listEligibleUemgProfilesForSync();
+    for (const profile of uemgProfiles) {
+      try {
+        await runLyceumSyncForProfile(profile);
+        executed.push({
+          action: `lyceum_sync:${profile.cpf}`,
+          status: "done",
+        });
+      } catch (error) {
+        console.error(
+          "[orchestrator] Sync Lyceum falhou:",
+          error instanceof Error ? error.message : error
+        );
+        executed.push({
+          action: `lyceum_sync:${profile.cpf}`,
           status: "skipped",
         });
       }

@@ -66,7 +66,7 @@ export function DevRobotsSection() {
           ...current,
           [robotId]: {
             results: [],
-            error: "Conta selecionada não possui credencial SIGAA salva.",
+            error: "Conta selecionada não possui credencial do portal salva.",
           },
         }));
         setActiveRobot(null);

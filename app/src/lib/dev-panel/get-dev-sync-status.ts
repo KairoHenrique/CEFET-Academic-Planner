@@ -153,10 +153,29 @@ async function listEligibleCpfsForDeepSync(): Promise<string[]> {
   return result.rows.map((row) => row.cpf);
 }
 
+async function listEligibleUemgCpfsForSync(): Promise<string[]> {
+  if (!isPostgresBackend()) {
+    return [];
+  }
+
+  const pool = getPostgresPool();
+  const result = await pool.query<{ cpf: string }>(
+    `SELECT cpf FROM app_profiles
+     WHERE sigaa_password_enc IS NOT NULL
+       AND length(trim(sigaa_password_enc)) > 0
+       AND COALESCE(instituicao_id, 'ufcimg-div') = 'uemg-div'
+     ORDER BY cpf`
+  );
+  return result.rows.map((row) => row.cpf);
+}
+
 export async function getDevSyncStatus(): Promise<DevSyncStatusResponse> {
   const policy = await readEffectiveSyncPolicyAsync();
   const state = await loadOrchestratorState();
-  const eligibleCpfs = await listEligibleCpfsForDeepSync();
+  const [eligibleCpfs, eligibleUemgCpfs] = await Promise.all([
+    listEligibleCpfsForDeepSync(),
+    listEligibleUemgCpfsForSync(),
+  ]);
   const targetSemester = resolveNextAcademicSemesterLabel(new Date());
   let hasTurmas = false;
   if (isPostgresBackend()) {
@@ -186,6 +205,16 @@ export async function getDevSyncStatus(): Promise<DevSyncStatusResponse> {
       reason: action.reason,
     })
   );
+
+  if (policy.nightly.enabled && plan.inNightlyWindow) {
+    for (const cpf of eligibleUemgCpfs) {
+      nextActions.push({
+        order: nextActions.length + 1,
+        label: `Lyceum — Sync UEMG (${maskCpf(cpf)})`,
+        reason: "nightly_batch_lyceum",
+      });
+    }
+  }
 
   const queue = isPostgresBackend()
     ? await loadCloudQueue()

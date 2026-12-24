@@ -33,6 +33,24 @@ export async function buildNotificationSnapshotCloud(): Promise<NotificationSnap
 
   const [
     aluno,
+    preferences,
+  ] = await Promise.all([
+    pgGetAluno(),
+    preferencesPromise,
+  ]);
+
+  if (!aluno) {
+    return {
+      items: [],
+      pendingTasks: [],
+      pendingCalendarEvents: [],
+      pendingClassSessions: [],
+      preferences,
+      capturedAt: new Date().toISOString(),
+    };
+  }
+
+  const [
     semestreRows,
     tarefas,
     allNotas,
@@ -40,17 +58,14 @@ export async function buildNotificationSnapshotCloud(): Promise<NotificationSnap
     calendarTarefas,
     eventosManuais,
     integralizacao,
-    preferences,
   ] = await Promise.all([
-    pgGetAluno(),
     pgGetSemestreAtual(),
     pgGetTarefas(),
     pgGetAllNotas(),
     pgGetCalendarioAcademico(),
     pgGetTarefasForCalendar(),
     pgGetEventosCalendario(),
-    buildIntegralizacaoFromQueries(postgresQueryDeps),
-    preferencesPromise,
+    buildIntegralizacaoFromQueries(postgresQueryDeps).catch(() => null),
   ]);
 
   const activeIds = new Set(

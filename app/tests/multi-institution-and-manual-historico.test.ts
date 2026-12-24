@@ -468,4 +468,36 @@ describe("Isolamento entre instituições (UFCIMG × UEMG)", () => {
       assert.match(sql, new RegExp(`'${cursoId}'`));
     }
   });
+
+  it("isola cache de notificações por curso, protege snapshot sem aluno, integra UEMG no orchestrator e no /dev", () => {
+    const baselineSrc = readFileSync(
+      join(__dirname, "../src/lib/notifications/notification-baseline.ts"),
+      "utf8"
+    );
+    assert.match(baselineSrc, /session\.cursoId/);
+
+    const snapshotSrc = readFileSync(
+      join(
+        __dirname,
+        "../src/lib/notifications/build-notification-snapshot-cloud.ts"
+      ),
+      "utf8"
+    );
+    assert.match(snapshotSrc, /if \(!aluno\)/);
+    assert.match(snapshotSrc, /\.catch\(\(\) => null\)/);
+
+    const orchestratorSrc = readFileSync(
+      join(__dirname, "../src/lib/sync-orchestrator/run-orchestrator-tick.ts"),
+      "utf8"
+    );
+    assert.match(orchestratorSrc, /listEligibleUemgProfilesForSync/);
+    assert.match(orchestratorSrc, /runLyceumSyncForProfile/);
+
+    const devAccountsSrc = readFileSync(
+      join(__dirname, "../src/components/dev/DevAccountsList.tsx"),
+      "utf8"
+    );
+    assert.match(devAccountsSrc, /uemg-div/);
+    assert.match(devAccountsSrc, /uemg-eng-computacao/);
+  });
 });

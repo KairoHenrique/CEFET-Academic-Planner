@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { Input } from "@/components/ui/Input";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { PlannerSelect } from "@/components/ui/PlannerSelect";
@@ -33,6 +34,7 @@ export function CloudLoginForm({
   onCursoChange,
 }: CloudLoginFormProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [cpf, setCpf] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -67,6 +69,7 @@ export function CloudLoginForm({
         instituicaoId: instituicao.id,
         cursoId,
       });
+      queryClient.clear();
       persistCloudAuthSession(result);
       const giftRedeem = await redeemPendingGiftKeyAfterAuth();
       router.push(

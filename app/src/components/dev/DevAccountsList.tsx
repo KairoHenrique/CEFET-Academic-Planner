@@ -7,6 +7,11 @@ import {
   formatDevDateTime,
   subscriptionStatusLabel,
 } from "@/components/dev/dev-panel-formatters";
+import { getInstituicaoConfig } from "@/lib/auth/account/institution-catalog";
+import {
+  isAppCursoId,
+  resolveCursoLabel,
+} from "@/lib/auth/account/curso-catalog";
 import { Icon } from "@/components/ui/Icon";
 
 interface DevAccountsListProps {
@@ -18,6 +23,13 @@ interface DevAccountsListProps {
   loading?: boolean;
   className?: string;
 }
+
+const COURSE_TABS = [
+  { id: "eng-computacao", instituicaoId: "ufcimg-div", label: "UFCIMG · Computação" },
+  { id: "eng-mecatronica", instituicaoId: "ufcimg-div", label: "UFCIMG · Mecatrônica" },
+  { id: "design-moda", instituicaoId: "ufcimg-div", label: "UFCIMG · Moda" },
+  { id: "uemg-eng-computacao", instituicaoId: "uemg-div", label: "UEMG · Computação" },
+] as const;
 
 function formatLastSync(value: string | null): string {
   if (!value) return "—";
@@ -54,12 +66,39 @@ export function DevAccountsList({
     </label>
   );
 
+  const [instituicaoFilter, setInstituicaoFilter] = useState<string>("all");
   const [cursoFilter, setCursoFilter] = useState<string>("all");
 
+  const ufcimgCount = useMemo(
+    () => accounts.filter((acc) => acc.instituicaoId === "ufcimg-div").length,
+    [accounts]
+  );
+  const uemgCount = useMemo(
+    () => accounts.filter((acc) => acc.instituicaoId === "uemg-div").length,
+    [accounts]
+  );
+
+  const visibleCourseTabs = useMemo(() => {
+    if (instituicaoFilter === "all") return COURSE_TABS;
+    return COURSE_TABS.filter((tab) => tab.instituicaoId === instituicaoFilter);
+  }, [instituicaoFilter]);
+
   const filteredAccounts = useMemo(() => {
-    if (cursoFilter === "all") return accounts;
-    return accounts.filter((acc) => acc.cursoId === cursoFilter);
-  }, [accounts, cursoFilter]);
+    return accounts.filter((acc) => {
+      if (instituicaoFilter !== "all" && acc.instituicaoId !== instituicaoFilter) {
+        return false;
+      }
+      if (cursoFilter !== "all" && acc.cursoId !== cursoFilter) {
+        return false;
+      }
+      return true;
+    });
+  }, [accounts, instituicaoFilter, cursoFilter]);
+
+  const handleInstituicaoChange = (next: string) => {
+    setInstituicaoFilter(next);
+    setCursoFilter("all");
+  };
 
   return (
     <section
@@ -68,29 +107,102 @@ export function DevAccountsList({
       <DevSectionHeader
         icon="users"
         title="Contas & assinaturas"
-        subtitle="Trial, plano e credencial SIGAA — clique para disparo individual."
+        subtitle="Trial, plano e credencial do portal — clique para disparo individual."
         actions={searchField}
       />
 
-      <div style={{ padding: "0 24px", display: "flex", gap: "8px", borderBottom: "1px solid var(--border)", marginBottom: "16px" }}>
+      <div
+        style={{
+          padding: "0 24px",
+          display: "flex",
+          gap: "8px",
+          borderBottom: "1px solid var(--border)",
+          flexWrap: "wrap",
+        }}
+      >
         {[
-          { id: "all", label: "Todos" },
-          { id: "eng-mecatronica", label: "Mecatrônica" },
-          { id: "eng-computacao", label: "Computação" },
-          { id: "design-moda", label: "Moda" }
-        ].map(tab => (
+          { id: "all", label: `Todas (${accounts.length})` },
+          { id: "ufcimg-div", label: `UFCIMG (${ufcimgCount})` },
+          { id: "uemg-div", label: `UEMG (${uemgCount})` },
+        ].map((tab) => (
           <button
             key={tab.id}
-            onClick={() => setCursoFilter(tab.id)}
+            type="button"
+            onClick={() => handleInstituicaoChange(tab.id)}
             style={{
               background: "none",
               border: "none",
               padding: "12px 16px",
-              color: cursoFilter === tab.id ? "var(--gold, #d4af37)" : "var(--text-secondary, #9fb0c3)",
-              borderBottom: cursoFilter === tab.id ? "2px solid var(--gold, #d4af37)" : "2px solid transparent",
+              color:
+                instituicaoFilter === tab.id
+                  ? "var(--gold, #d4af37)"
+                  : "var(--text-secondary, #9fb0c3)",
+              borderBottom:
+                instituicaoFilter === tab.id
+                  ? "2px solid var(--gold, #d4af37)"
+                  : "2px solid transparent",
+              cursor: "pointer",
+              fontWeight: instituicaoFilter === tab.id ? "bold" : "normal",
+              fontSize: "0.875rem",
+            }}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div
+        style={{
+          padding: "0 24px",
+          display: "flex",
+          gap: "8px",
+          borderBottom: "1px solid var(--border)",
+          marginBottom: "16px",
+          flexWrap: "wrap",
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => setCursoFilter("all")}
+          style={{
+            background: "none",
+            border: "none",
+            padding: "10px 12px",
+            color:
+              cursoFilter === "all"
+                ? "var(--gold, #d4af37)"
+                : "var(--text-secondary, #9fb0c3)",
+            borderBottom:
+              cursoFilter === "all"
+                ? "2px solid var(--gold, #d4af37)"
+                : "2px solid transparent",
+            cursor: "pointer",
+            fontWeight: cursoFilter === "all" ? "bold" : "normal",
+            fontSize: "0.8125rem",
+          }}
+        >
+          Todos os cursos
+        </button>
+        {visibleCourseTabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setCursoFilter(tab.id)}
+            style={{
+              background: "none",
+              border: "none",
+              padding: "10px 12px",
+              color:
+                cursoFilter === tab.id
+                  ? "var(--gold, #d4af37)"
+                  : "var(--text-secondary, #9fb0c3)",
+              borderBottom:
+                cursoFilter === tab.id
+                  ? "2px solid var(--gold, #d4af37)"
+                  : "2px solid transparent",
               cursor: "pointer",
               fontWeight: cursoFilter === tab.id ? "bold" : "normal",
-              fontSize: "0.875rem"
+              fontSize: "0.8125rem",
             }}
           >
             {tab.label}
@@ -109,18 +221,20 @@ export function DevAccountsList({
           <thead>
             <tr>
               <th>Nome</th>
+              <th>Faculdade / Curso</th>
               <th>CPF</th>
               <th>Plano</th>
               <th>Status</th>
               <th>Expira</th>
               <th>Dias</th>
-              <th>Credencial SIGAA</th>
+              <th>Credencial</th>
               <th>Último sync</th>
             </tr>
           </thead>
           <tbody>
             {filteredAccounts.map((account) => {
               const selected = selectedAccountRef === account.accountRef;
+              const inst = getInstituicaoConfig(account.instituicaoId);
 
               return (
                 <tr
@@ -148,6 +262,14 @@ export function DevAccountsList({
                         Matrícula {account.matricula}
                       </span>
                     ) : null}
+                  </td>
+                  <td>
+                    <span className="dev-table-name">{inst.shortLabel}</span>
+                    <span className="dev-table-meta">
+                      {isAppCursoId(account.cursoId)
+                        ? resolveCursoLabel(account.cursoId)
+                        : account.cursoId}
+                    </span>
                   </td>
                   <td>{account.cpfMasked}</td>
                   <td>{account.subscription?.planLabel ?? "—"}</td>
@@ -182,7 +304,9 @@ export function DevAccountsList({
                           : "enrollment-status-pill--muted"
                       }`}
                     >
-                      {account.credentialSaved ? "Salva" : "Ausente"}
+                      {account.credentialSaved
+                        ? `${inst.portalLabel} · Salva`
+                        : "Ausente"}
                     </span>
                   </td>
                   <td>{formatLastSync(account.lastSyncAt)}</td>
