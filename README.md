@@ -960,7 +960,7 @@ Projeto desenvolvido e mantido por:
   <br />
   <strong>Kairo Henrique Ferreira Martins</strong>
   <br />
-  Estudante de Engenharia de Computação — CEFET-MG, Campus Divinópolis
+  Estudante de Engenharia de Computação — UEMG, Unidade Divinópolis
   <br />
   <a href="https://github.com/KairoHenrique">github.com/KairoHenrique</a>
   ·
